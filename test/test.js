@@ -250,6 +250,14 @@ eqs("Merge: tz bleibt Default", merged.station.tz, "UTC");
 eqs("Merge: data.files bleibt Default", merged.data.files.crh, "clientrawhour.txt");
 Y.set({ station: { lat: 1, lon: 2 } });
 eq("set(): current() aktualisiert", Y.current().station.lat, 1);
+Y.set({ station: { location: "Ein Ort für beide" } });
+T.applyConfig();
+eqs("location als String → DE", T.STATION.location.de, "Ein Ort für beide");
+eqs("location als String → EN (identisch)", T.STATION.location.en, "Ein Ort für beide");
+Y.set({ station: { location: { de: "DE-Ort", en: "EN-Ort" } } });
+T.applyConfig();
+eqs("location als Map → DE", T.STATION.location.de, "DE-Ort");
+eqs("location als Map → EN", T.STATION.location.en, "EN-Ort");
 
 console.log(`\n==== ${pass} ok, ${fail} FAIL ====`);
 process.exit(fail ? 1 : 0);

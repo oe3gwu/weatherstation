@@ -80,7 +80,7 @@ keine Abhängigkeit.
 | Schlüssel | Bedeutung |
 |---|---|
 | `station.name.de` / `.en` | Header-Titel (H1), pro Sprache |
-| `station.location.de` / `.en` | Ortzeile im Subtitle, pro Sprache |
+| `station.location` | Ortzeile im Subtitle – als **String** identisch in DE/EN (empfohlen, Ortsnamen werden nicht übersetzt) oder als Map `{de: …, en: …}` |
 | `station.lat`, `station.lon` | Koordinaten (dezimal) – für Sonne/Mond und Footer |
 | `station.elev` | Höhe in Metern (Subtitle) |
 | `station.grid` | QTH-Locator (Maidenhead), leer = Segment weglassen |
@@ -131,7 +131,7 @@ weatherstation/
 │   ├── dashboard-en-dark.png
 │   └── dashboard-en-light.png
 └── test/
-    ├── test.js                   ← Node-Testsuite (111 Tests) gegen Daten-Snapshots
+    ├── test.js                   ← Node-Testsuite (115 Tests) gegen Daten-Snapshots
     ├── clientrawcr.txt           ← Snapshot von clientraw.txt        (177 Felder)
     ├── clientrawhour.txt         ← Snapshot von clientrawhour.txt    (480+ Felder)
     ├── clientrawcrd.txt          ← Snapshot von clientrawdaily.txt   (232+ Felder)
@@ -343,7 +343,7 @@ ssh root@ZIEL '
 
 ## Tests
 
-### Node-Parser-Suite (`test/test.js`, 111 Tests)
+### Node-Parser-Suite (`test/test.js`, 115 Tests)
 
 Lädt `js/config.js` + `js/app.js` in einer Sandbox (minimale DOM-/Window-Stub),
 parst **echte Daten-Snapshots** (Stand 2026-12-04) und prüft:
@@ -357,7 +357,7 @@ parst **echte Daten-Snapshots** (Stand 2026-12-04) und prüft:
 - **YAML-Parser** (Nested-Maps, Quotes, URLs mit `#`/`&`/`%`, Kommentare, Fehlerfall) und **Config-Deep-Merge** (Defaults bleiben bei Partial-Configs erhalten).
 
 ```bash
-cd test && node test.js     # → "==== 111 ok, 0 FAIL ===="
+cd test && node test.js     # → "==== 115 ok, 0 FAIL ===="
 ```
 
 ### Browser-Tests (CDP, headless Chrome)

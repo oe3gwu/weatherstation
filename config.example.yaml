@@ -19,10 +19,14 @@ station:
     de: "Wetterstation Beispiel"
     en: "Weather Station Example"
 
-  # Ortzeile im Subtitle unter dem Titel – pro Sprache
-  location:
-    de: "Beispielort · Österreich"
-    en: "Example Town · Austria"
+  # Ortzeile im Subtitle unter dem Titel.
+  # Einfach als String = identisch in DE und EN (empfohlen für Ortsnamen,
+  # die nicht übersetzt werden):
+  location: "Beispielort · Österreich"
+  # …oder pro Sprache, wenn es doch eine Übersetzung braucht:
+  # location:
+  #   de: "Beispielort · Österreich"
+  #   en: "Example Town · Austria"
 
   # Stationsdaten
   lat: 47.80          # Breitengrad (dezimal, + = nördlich)

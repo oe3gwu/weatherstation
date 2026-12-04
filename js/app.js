@@ -10,7 +10,7 @@
 /* ------------------------------------------------------------
    Konfiguration
    ------------------------------------------------------------ */
-let STATION = {
+const STATION = {
     name:     { de: "Wetterstation", en: "Weather Station" },
     location: { de: "", en: "" },
     lat: 0,
@@ -36,15 +36,27 @@ let TZ = STATION.tz;
 /* Meta/UI-Config (aus config.yaml) */
 let CFG = WxConfig.current();
 
+/** Wert pro Sprache normalisieren:
+    - einfacher String  → in beiden Sprachen gleich
+      (z. B. Ortsnamen, die nicht übersetzt werden)
+    - Map {de, en}      → so wie angegeben, fehlende Sprache = de-Wert */
+function langVal(v, fbDe, fbEn) {
+    if (typeof v === "string") return { de: v, en: v };
+    if (v && typeof v === "object") return { de: v.de || "", en: v.en || v.de || "" };
+    return { de: fbDe, en: fbEn };
+}
+
 /** Übernimmt die geladene config.yaml in STATION/TZ/CFG.
     Wird in init() vor dem ersten Render aufgerufen;
     in den Node-Tests explizit. */
 function applyConfig() {
     const c = WxConfig.current();
     const s = c.station, u = c.ui;
-    STATION = {
-        name:     s.name,
-        location: s.location,
+    // STATION wird MUTIERT (nicht neu zugewiesen), damit bestehende
+    // Referenzen (z. B. in Tests) gültig bleiben.
+    Object.assign(STATION, {
+        name:     langVal(s.name, "Wetterstation", "Weather Station"),
+        location: langVal(s.location, "", ""),
         lat: Number(s.lat) || 0,
         lon: Number(s.lon) || 0,
         elev: Number(s.elev) || 0,
@@ -54,7 +66,7 @@ function applyConfig() {
         tz:       String(s.tz || "UTC"),
         files:    c.data.files,
         refreshMs: Math.max(10, Number(u.refreshSec) || 60) * 1000
-    };
+    });
     TZ = STATION.tz;
     CFG = c;
     // TZ kann sich durch die Config ändern → Formatter neu bauen
