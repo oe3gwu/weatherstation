@@ -56,7 +56,7 @@ Stationsdaten und Beschriftungen sind über **`config.yaml`** konfigurierbar.
 - **60-Minuten-Sparkline** (1-Minuten-Werte) mit Hover-Tooltip, der **pixelidentisch zu den Chart.js-Tooltips** gestylt ist (Titel = Uhrzeit, Body = Temperatur, gleicher Hintergrund/Radius/Abstand, am Canvasrand geklemmt).
 - **KPI-Karten**: Wind (mit Kompass und Pfeil, der *aus* Windrichtung zeigt, Beaufort), Luftdruck (Tendenz, Δ 60 Min, Tagemin/Max, Abweichung von 1013,25 hPa), Luftfeuchte (Taupunkt, gefühlt, Nebel-/Sättigungshinweis), Niederschlag (Tag/Monat/Jahr, Rate, Max. Rate).
 - **Chart.js-Diagramme**: Temperatur 24 h, Luftdruck & Strahlung 24 h (doppelte Achse), Tagesübersicht 31 Tage + heute (Tagesmax/-min als Linien, Regen als Balken, letzter Punkt = heute mit Live-Werten ergänzt).
-- **Sonne & Mond**: 3D-Hemisphäre (Sonnenstandsbild) mit echtem Sonnenverlauf aus Azimut/Höhe (Höhenkreise 30°/60°, Sonnenhöhe), Mondpfad (24-h-Fenster), Auf-/Untergang, Tageslänge; Mondphase mit korrekter Terminator-Geometrie (SVG), Beleuchtungsgrad, Mondauf-/untergang – berechnet über die in `config.yaml` hinterlegten Koordinaten.
+- **Sonne & Mond**: 3D-Hemisphäre (Sonnenstandsbild) mit echtem Sonnenverlauf aus Azimut/Höhe (Höhenkreise 30°/60°, Sonnenhöhe), Mondpfad passagen-basiert (letzter Lauf solid + Rest, nächster Lauf gestrichelt), Auf-/Untergang, Tageslänge; Mondphase mit korrekter Terminator-Geometrie (SVG), Beleuchtungsgrad, Mondauf-/untergang – berechnet über die in `config.yaml` hinterlegten Koordinaten.
 - **Rekorde** (Monat/Jahr/Gesamt): 14 Kategorien inkl. Datum, bei Böen und Ø-Wind mit Windrichtung.
 - **Zweisprachig**: Deutsch (de-AT) und Englisch (en-GB) über Segment-Button im Header; inkl. **lokalisierter Zahlen-/Datumsformate** (`1 023,7` ↔ `1,023.7`), Kompass- und Kuppelbeschriftung (N/O/S/W ↔ N/E/S/W), Koordinaten (°O ↔ °E), „m ü. A.“ ↔ „m ASL“.
 - **Dark/Light-Theme** mit Toggle, CSS-Variablen pro Theme, Standard per Config (`ui.defaultTheme`).
@@ -250,7 +250,7 @@ Wichtige Format-Regeln, die der Parser (`js/app.js`) handhabt:
 - SunCalc liefert Position, Zeiten und Mondbeleuchtung für die Koordinaten aus `config.yaml`.
 - **3D-Hemisphäre** (SVG, klassisches Sonnenstandsbild): der Sonnenverlauf wird aus den echten SunCalc-Positionen (Azimut + Höhe) abgetastet und stereografisch projiziert (Standpunkt Zenit, schräge Ansicht) – man sieht direkt, wie hoch die Sonne über dem Horizont steht. Gitter: Höhenkreise 30°/60°, Azimut-Linien alle 45°, Himmelsrichtungen N/O/S/W.
 - **Sonnenpfad** (gold): verstrichener Tagesverlauf solid mit Verlauf, Rest gestrichelt, aktuelle Position als leuchtender Punkt; nachts gedimmt, ohne Punkt. Die aktuelle Sonnenhöhe steht zusätzlich als Zahl („Sonnenhöhe“).
-- **Mondpfad** (silber): 24-h-Fenster um jetzt (−12 h … +12 h) aus den echten Mondpositionen, verstrichen solid, Rest gestrichelt; Abschnitte unter dem Horizont werden als neue Subpfade fortgesetzt. Mondpunkt (kleiner, silber) nur über dem Horizont.
+- **Mondpfad** (silber), wie in Tracking-Software: der **letzte Lauf** (Auf- → Untergang) mit dem zurückgelegten Teil solid und dem Rest (Mond noch oben) gestrichelt, plus der **nächste Lauf** komplett gestrichelt („predicted"). Alle Pfade aus den echten SunCalc-Positionen; der Mondpunkt (kleiner, silber) sitzt auf der solid/gestrichelt-Grenze und ist nur über dem Horizont sichtbar.
 - Legende unter der Kuppel: gold = Sonne, silber = Mond (pro Sprache).
 - **Mondphase-Name** (aus `phase` 0…1 und `fraction` 0…1, Grenzwerte bewusst großzügig, um Sprünge zu vermeiden):
 

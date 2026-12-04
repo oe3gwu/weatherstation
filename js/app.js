@@ -1316,44 +1316,65 @@ function renderSunDome(times, pos, now) {
     }
     svg.append(sun);
 
-    // Mondverlauf: 24-h-Fenster um jetzt (−12 h … +12 h), gedämpft;
-    // verstrichener Teil solid, Rest gestrichelt; Abschnitte unter dem
-    // Horizont werden als neue Subpfade fortgesetzt.
+    // Mondverlauf: passagen-basiert wie in Tracking-Software. Der letzte
+    // (laufende oder abgeschlossene) Lauf: zurückgelegter Teil solid,
+    // Rest (Mond noch oben) gestrichelt. Der nächste Lauf ("predicted"):
+    // komplett gestrichelt.
     const moon = svgEl("g", { class: "arc-moon" });
-    const m0 = nowMs - 12 * 3600e3, m1 = nowMs + 12 * 3600e3, mN = 288;
-    const mItems = [];
-    for (let i = 0; i <= mN; i++) {
-        const tm = m0 + (m1 - m0) * i / mN;
+    const moonXY = tm => {
         const mp = SunCalc.getMoonPosition(new Date(tm), STATION.lat, STATION.lon);
-        mItems.push(mp.altitude > -0.02 ?
-            { tm, xy: domePt(sunAzDeg(mp), mp.altitude, R, cx, cy, k) } : null);
-    }
-    const toMultiPath = items => {
-        let d = "", pen = false;
-        for (const p of items) {
-            if (!p) { pen = false; continue; }
-            d += (pen ? " L " : "M ") + p[0].toFixed(1) + " " + p[1].toFixed(1);
-            pen = true;
-        }
-        return d;
+        return mp.altitude > -0.02 ?
+            domePt(sunAzDeg(mp), mp.altitude, R, cx, cy, k) : null;
     };
-    // Brücke an der "jetzt"-Grenze, damit solid und gestrichelt zusammenhängen
-    let bridge = null;
-    for (let i = 0; i < mItems.length - 1; i++) {
-        if (mItems[i] && mItems[i + 1] && mItems[i].tm <= nowMs && mItems[i + 1].tm > nowMs) {
-            bridge = mItems[i].xy;
-            break;
+    // Auf-/Untergang-Ereignisse (±3 UTC-Tage) sammeln und zu Läufen paaren
+    const evs = [];
+    for (let off = -3; off <= 3; off++) {
+        const mt = SunCalc.getMoonTimes(new Date(nowMs + off * 86400e3), STATION.lat, STATION.lon);
+        if (mt.rise) evs.push({ tm: mt.rise.getTime(), type: "rise" });
+        if (mt.set) evs.push({ tm: mt.set.getTime(), type: "set" });
+    }
+    evs.sort((a, b) => a.tm - b.tm);
+    const passes = [];
+    let curRise = null;
+    for (const ev of evs) {
+        if (ev.type === "rise") curRise = ev.tm;
+        else if (curRise !== null && ev.tm > curRise) {
+            passes.push([curRise, ev.tm]);
+            curRise = null;
         }
     }
-    const mBefore = mItems.map(it => it && it.tm <= nowMs ? it.xy : null);
-    const mAfter = mItems.map(it => it && it.tm > nowMs ? it.xy : null);
-    if (bridge) {
-        const ai = mAfter.findIndex(p => p !== null);
-        if (ai >= 0) mAfter.splice(ai, 0, bridge);
+    const moonSample = (t0, t1, n) => {
+        const pts = [];
+        for (let i = 0; i <= n; i++) {
+            const p = moonXY(t0 + (t1 - t0) * i / n);
+            if (p) pts.push(p);
+        }
+        return pts;
+    };
+    const moonPathD = pts =>
+        "M " + pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L ");
+    // Letzter Lauf: zurückgelegter Teil solid, Rest gestrichelt
+    let lastPass = null;
+    for (const pr of passes) if (pr[0] <= nowMs) lastPass = pr;
+    if (lastPass) {
+        const [r, s] = lastPass;
+        const elapsed = moonSample(r, Math.min(nowMs, s), 60);
+        if (elapsed.length >= 2)
+            moon.append(svgEl("path", { d: moonPathD(elapsed), class: "arc-moon-elapsed" }));
+        if (nowMs < s) {
+            const rest = moonSample(nowMs, s, 40);
+            if (rest.length >= 2)
+                moon.append(svgEl("path", { d: moonPathD(rest), class: "arc-moon-path" }));
+        }
     }
-    const dBefore = toMultiPath(mBefore), dAfter = toMultiPath(mAfter);
-    if (dBefore) moon.append(svgEl("path", { d: dBefore, class: "arc-moon-elapsed" }));
-    if (dAfter) moon.append(svgEl("path", { d: dAfter, class: "arc-moon-path" }));
+    // Nächster Lauf: komplett gestrichelt ("predicted")
+    let nextPass = null;
+    for (const pr of passes) if (pr[0] > nowMs) { nextPass = pr; break; }
+    if (nextPass) {
+        const pts = moonSample(nextPass[0], nextPass[1], 60);
+        if (pts.length >= 2)
+            moon.append(svgEl("path", { d: moonPathD(pts), class: "arc-moon-path" }));
+    }
     const moonPos = SunCalc.getMoonPosition(now, STATION.lat, STATION.lon);
     if (moonPos.altitude >= 0) {
         const [x, y] = domePt(sunAzDeg(moonPos), moonPos.altitude, R, cx, cy, k);
