@@ -4,6 +4,14 @@
 Reines HTML/CSS/JS ohne Build-Prozess, ohne CDN, ohne Tracking – alle
 Stationsdaten und Beschriftungen sind über **`config.yaml`** konfigurierbar.
 
+> **Abgrenzung:** Dies ist **keine** vollwertige Wetterstationssoftware, sondern
+> nur ein **Frontend** für die Messdaten von
+> [Weather Display](https://weather-display.com). Das Erfassen, Speichern und
+> Verwalten der Messdaten sowie der Betrieb der Station selbst laufen
+> ausschließlich über Weather Display – dieses Projekt liest nur die
+> `clientraw*.txt`-Dateien, die Weather Display schreibt, und stellt sie dar.
+> Ohne Weather Display auf dem Server gibt es keine Daten.
+
 | | |
 |---|---|
 | **Live (Beispiel)** | <http://wx.oe3gwu.hamip.at/> |
