@@ -1,0 +1,8 @@
+.DS_Store
+*.log
+node_modules/
+# Live-Daten gehören nicht ins Repo (nur die test/-Snapshots)
+/clientraw*.txt
+# Echte Stations-Konfiguration (mit Stationsdaten) bleibt lokal –
+# ins Repo gehört nur die generische Vorlage config.example.yaml
+/config.yaml

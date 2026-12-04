@@ -1,0 +1,64 @@
+# ============================================================
+#  Vorlage für config.yaml
+#  ------------------------------------------------------------
+#  Kopiere diese Datei nach config.yaml und trage die Werte
+#  deiner Station ein. config.yaml wird NICHT ins Repository
+#  committet (siehe .gitignore).
+#
+#  Alle Schlüssel sind optional – fehlende Werte fallen auf
+#  die Standardwerte in js/config.js zurück.
+#
+#  Format: YAML-Subset (verschachtelte Maps, Strings, Zahlen,
+#  true/false, Kommentare mit #). Strings mit Sonderzeichen
+#  (z. B. URLs) in Anführungszeichen setzen.
+# ============================================================
+
+station:
+  # Titel im Header (H1) – pro Sprache
+  name:
+    de: "Wetterstation Beispiel"
+    en: "Weather Station Example"
+
+  # Ortzeile im Subtitle unter dem Titel – pro Sprache
+  location:
+    de: "Beispielort · Österreich"
+    en: "Example Town · Austria"
+
+  # Stationsdaten
+  lat: 47.80          # Breitengrad (dezimal, + = nördlich)
+  lon: 16.50          # Längengrad (dezimal, + = östlich)
+  elev: 500           # Höhe in Metern
+  grid: "JN87AB"      # QTH-Locator (Maidenhead), leer = weglassen
+  callsign: "OE000"   # Meldekennung, leer = APRS-Segment weglassen
+
+  # APRS-Detail-Link (aprs.fi), leer = Link weglassen
+  aprsUrl: "https://aprs.fi/#!z=11&call=a%2FOE000&timerange=3600&tail=3600"
+
+  # Zeitzone (IANA-Name). WDL-Zeitstempel sind UTC und werden
+  # dorthin umgerechnet, unabhängig von der Browser-Zone.
+  tz: "Europe/Vienna"
+
+meta:
+  # <title> der Seite – pro Sprache
+  title:
+    de: "Wetterstation Beispiel · Live"
+    en: "Weather Station Example · Live"
+
+  # <meta name="description"> – pro Sprache
+  description:
+    de: "Live-Wetterdaten der Beispiel-Wetterstation – Temperatur, Wind, Luftdruck, Regen, Sonne und Rekorde."
+    en: "Live weather data of the example weather station – temperature, wind, pressure, rain, sun and records."
+
+ui:
+  defaultLang: "de"     # Fallback-Sprache: de | en (URL ?lang= und Browser-Speicher gehen vor)
+  defaultTheme: "dark"  # Fallback-Theme: dark | light (URL ?theme= und Browser-Speicher gehen vor)
+  refreshSec: 60        # Abstand zwischen Datenabfragen in Sekunden (min. 10)
+
+data:
+  # WDL-Dateien von WeatherDisplay, relativ zum Seitendokumenten
+  # (im Web-Root üblicherweise Symbolic Links)
+  files:
+    cr: "clientraw.txt"        # aktuelle Werte
+    crh: "clientrawhour.txt"   # letzte 60 Minuten
+    crd: "clientrawdaily.txt"  # letzte 31 Tage
+    cre: "clientrawextra.txt"  # 24-h-Serien, Rekorde, Version

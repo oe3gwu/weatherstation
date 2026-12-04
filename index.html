@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Live-Wetterdaten – Temperatur, Wind, Luftdruck, Regen, Sonne und Rekorde.">
+<title>Wetterstation · Live</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b1220'/%3E%3Ccircle cx='32' cy='30' r='11' fill='%23ffd166'/%3E%3Cpath d='M18 44a10 10 0 0 1 3-19.5A14 14 0 0 1 48 28a9 9 0 0 1 6 17H22z' fill='%23e8edf5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+<div id="status-banner" class="status-banner" hidden>
+  <span class="status-banner-icon">⚠</span>
+  <span id="status-banner-text" data-i18n="bannerLoading">Datenquelle wird geladen …</span>
+</div>
+
+<header class="site-header">
+  <div class="brand">
+    <svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="28" r="12" class="sun-core"/>
+      <g class="sun-rays" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+        <line x1="32" y1="6"  x2="32" y2="12"/><line x1="32" y1="44" x2="32" y2="50"/>
+        <line x1="10" y1="28" x2="16" y2="28"/><line x1="48" y1="28" x2="54" y2="28"/>
+        <line x1="16.4" y1="12.4" x2="20.6" y2="16.6"/><line x1="43.4" y1="39.4" x2="47.6" y2="43.6"/>
+        <line x1="47.6" y1="12.4" x2="43.4" y2="16.6"/><line x1="20.6" y1="39.4" x2="16.4" y2="43.6"/>
+      </g>
+    </svg>
+    <div class="brand-text">
+      <h1 id="brand-name">Wetterstation</h1>
+      <p id="brand-sub"></p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="live-badge" id="live-badge" title="Daten werden alle 60 Sekunden aktualisiert">
+      <span class="live-dot"></span> Live
+    </span>
+    <span class="header-clock" id="header-clock" aria-live="off">–:–:–</span>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Farbschema umschalten" title="Hell / Dunkel">
+      <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="2.5" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.5" y2="12"/><line x1="5.3" y1="5.3" x2="7" y2="7"/><line x1="17" y1="17" x2="18.7" y2="18.7"/><line x1="18.7" y1="5.3" x2="17" y2="7"/><line x1="7" y1="17" x2="5.3" y2="18.7"/></g></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M20.6 14.6a8.8 8.8 0 0 1-11-11 9.2 9.2 0 1 0 11 11z"/></svg>
+    </button>
+    <div class="lang-toggle" role="group" aria-label="Sprache / Language">
+      <button type="button" class="lang-btn active" data-lang="de" aria-pressed="true">DE</button>
+      <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main class="grid">
+
+  <!-- ============ HERO: aktuelle Bedingungen ============ -->
+  <section class="card hero" aria-label="Aktuelle Wetterbedingungen" data-i18n-aria="heroAria">
+    <div class="hero-main">
+      <div class="hero-icon" id="hero-icon" aria-hidden="true"></div>
+      <div class="hero-values">
+        <div class="temp-big"><span id="temp-now">–</span><span class="temp-unit">°C</span></div>
+        <div class="condition" id="condition-text">…</div>
+        <div class="hilo" id="hilo-text">–</div>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-label"><span data-i18n="statWind">Wind</span> <span class="stat-sub" data-i18n="statWindSub">aktuell / Ø 1&nbsp;Min</span></div>
+        <div class="stat-value" id="stat-wind">–</div>
+        <div class="stat-detail" id="stat-wind-detail">–</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label"><span data-i18n="statBaro">Luftdruck</span></div>
+        <div class="stat-value" id="stat-baro">–</div>
+        <div class="stat-detail" id="stat-baro-detail">–</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label"><span data-i18n="statHum">Luftfeuchte</span></div>
+        <div class="stat-value" id="stat-hum">–</div>
+        <div class="stat-detail" id="stat-hum-detail">–</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label"><span data-i18n="statUv">UV &amp; Strahlung</span></div>
+        <div class="stat-value" id="stat-uv">–</div>
+        <div class="stat-detail" id="stat-uv-detail">–</div>
+      </div>
+    </div>
+    <div class="spark-wrap">
+      <div class="spark-head">
+        <span class="spark-title" data-i18n="sparkTitle">Temperatur · letzte 60&nbsp;Minuten</span>
+        <span class="spark-range" id="spark-range"></span>
+      </div>
+      <div class="spark-canvas-wrap">
+        <canvas id="spark-canvas" height="56"></canvas>
+        <div class="spark-tip" id="spark-tip" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KPI: Wind ============ -->
+  <section class="card kpi kpi-wind" aria-label="Wind" data-i18n-aria="kpiWind">
+    <div class="kpi-head">
+      <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M3 8h9.5a2.5 2.5 0 1 0-2.4-3.2M3 12h13.5a2.5 2.5 0 1 1-2.4 3.2M3 16h7.5a2.2 2.2 0 1 1-2.1 2.9"/></svg></span>
+      <span class="kpi-title" data-i18n="kpiWind">Wind</span>
+    </div>
+    <div class="kpi-big"><span id="wind-now">–</span><small>km/h</small></div>
+    <div class="kpi-grid2">
+      <div><span class="kpi-mini-label" data-i18n="windAvg1">Ø 1 Min</span><span class="kpi-mini-val" id="wind-avg">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="windGusts">Böen (1 Min)</span><span class="kpi-mini-val" id="wind-gust">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="maxToday">Max heute</span><span class="kpi-mini-val" id="wind-daymax">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="beaufortL">Beaufort</span><span class="kpi-mini-val" id="wind-beaufort">–</span></div>
+    </div>
+    <div class="kpi-foot">
+      <div class="compass" aria-hidden="true">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="46" class="compass-ring"/>
+          <text x="50" y="15" class="compass-n">N</text><text x="50" y="93" class="compass-s">S</text>
+          <text x="10" y="54" class="compass-w">W</text><text x="90" y="54" class="compass-e" data-i18n="cE">O</text>
+          <g id="compass-arrow" class="compass-arrow"><polygon points="50,18 56,54 50,47 44,54"/></g>
+        </svg>
+      </div>
+      <div class="kpi-foot-text">
+        <div class="kpi-dir" id="wind-dir">–</div>
+        <div class="kpi-dir-sub" id="wind-dir-sub" data-i18n="windDirSub">Richtung Ø 1 Min</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KPI: Luftdruck ============ -->
+  <section class="card kpi kpi-baro" aria-label="Luftdruck" data-i18n-aria="kpiBaro">
+    <div class="kpi-head">
+      <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M4 14.5a8 8 0 1 1 16 0"/><line x1="12" y1="14.5" x2="15.8" y2="9.8"/><circle cx="12" cy="14.5" r="1.4" fill="currentColor" stroke="none"/></svg></span>
+      <span class="kpi-title" data-i18n="kpiBaro">Luftdruck</span>
+    </div>
+    <div class="kpi-big"><span id="baro-now">–</span><small>hPa</small></div>
+    <div class="kpi-grid2">
+      <div><span class="kpi-mini-label" data-i18n="baroTrendL">Tendenz</span><span class="kpi-mini-val" id="baro-trend">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="baroDeltaL">Δ 60 Min</span><span class="kpi-mini-val" id="baro-delta">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="minToday">Minimum heute</span><span class="kpi-mini-val" id="baro-daylow">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="maxToday2">Maximum heute</span><span class="kpi-mini-val" id="baro-dayhigh">–</span></div>
+    </div>
+    <div class="kpi-foot" id="baro-foot">
+      <div class="kpi-foot-text"><div class="kpi-dir" id="baro-note">–</div></div>
+    </div>
+  </section>
+
+  <!-- ============ KPI: Feuchte ============ -->
+  <section class="card kpi kpi-hum" aria-label="Luftfeuchte" data-i18n-aria="kpiHum">
+    <div class="kpi-head">
+      <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M12 3.5C8.5 8 6 11.2 6 14.5a6 6 0 0 0 12 0c0-3.3-2.5-6.5-6-11z"/></svg></span>
+      <span class="kpi-title" data-i18n="kpiHum">Luftfeuchte</span>
+    </div>
+    <div class="kpi-big"><span id="hum-now">–</span><small>%</small></div>
+    <div class="kpi-grid2">
+      <div><span class="kpi-mini-label" data-i18n="dewPoint">Taupunkt</span><span class="kpi-mini-val" id="hum-dew">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="feelsLike">Gefühlt</span><span class="kpi-mini-val" id="hum-feels">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="minToday">Minimum heute</span><span class="kpi-mini-val" id="hum-daylow">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="maxToday2">Maximum heute</span><span class="kpi-mini-val" id="hum-dayhigh">–</span></div>
+    </div>
+    <div class="kpi-foot">
+      <div class="kpi-foot-text"><div class="kpi-dir" id="hum-note">–</div></div>
+    </div>
+  </section>
+
+  <!-- ============ KPI: Regen ============ -->
+  <section class="card kpi kpi-rain" aria-label="Niederschlag" data-i18n-aria="kpiRain">
+    <div class="kpi-head">
+      <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" d="M7 15a5 5 0 0 1 .8-9.9 6 6 0 0 1 11.4 1.6A4.2 4.2 0 0 1 18 15H7z"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="9" y1="18" x2="8" y2="21"/><line x1="13.5" y1="18" x2="12.5" y2="21"/><line x1="18" y1="18" x2="17" y2="21"/></g></svg></span>
+      <span class="kpi-title" data-i18n="kpiRain">Niederschlag</span>
+    </div>
+    <div class="kpi-big"><span id="rain-day">–</span><small data-i18n="rainUnit">mm heute</small></div>
+    <div class="kpi-grid2">
+      <div><span class="kpi-mini-label" data-i18n="rainMonthL">Monat</span><span class="kpi-mini-val" id="rain-month">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="rainYearL">Jahr</span><span class="kpi-mini-val" id="rain-year">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="rainRateL">Regenrate</span><span class="kpi-mini-val" id="rain-rate">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="rainRateMaxL">Max. Rate</span><span class="kpi-mini-val" id="rain-ratemax">–</span></div>
+    </div>
+    <div class="kpi-foot">
+      <div class="kpi-foot-text"><div class="kpi-dir" id="rain-note">–</div></div>
+    </div>
+  </section>
+
+  <!-- ============ Charts 24h ============ -->
+  <section class="card chart-card" data-i18n-aria="chartTempAria">
+    <div class="chart-head">
+      <h2><span data-i18n="chartTemp">Temperatur</span> <span class="chart-sub" data-i18n="chart24h">letzte 24&nbsp;Stunden</span></h2>
+      <div class="chart-legend" id="legend-temp"></div>
+    </div>
+    <div class="chart-box"><canvas id="chart-temp24"></canvas></div>
+  </section>
+
+  <section class="card chart-card" data-i18n-aria="chartBaroSolarAria">
+    <div class="chart-head">
+      <h2><span data-i18n="chartBaroSolar">Luftdruck &amp; Strahlung</span> <span class="chart-sub" data-i18n="chart24h">letzte 24&nbsp;Stunden</span></h2>
+      <div class="chart-legend" id="legend-baro"></div>
+    </div>
+    <div class="chart-box"><canvas id="chart-baro24"></canvas></div>
+  </section>
+
+  <!-- ============ Chart 30 Tage ============ -->
+  <section class="card chart-card chart-wide" data-i18n-aria="chartDaysAria">
+    <div class="chart-head">
+      <h2><span data-i18n="chartDays">Tageübersicht</span> <span class="chart-sub" data-i18n="chartDaysSub">Tagesmax / Tagesmin &amp; Regen · letzte 31 Tage + heute</span></h2>
+      <div class="chart-legend" id="legend-days"></div>
+    </div>
+    <div class="chart-box chart-box-tall"><canvas id="chart-days"></canvas></div>
+  </section>
+
+  <!-- ============ Sonne & Mond ============ -->
+  <section class="card sun-card" data-i18n-aria="sunMoonAria">
+    <div class="chart-head">
+      <h2><span data-i18n="sunMoon">Sonne &amp; Mond</span> <span class="chart-sub" data-i18n="todayL">heute</span></h2>
+    </div>
+    <div class="sun-layout">
+      <div class="sun-arc-wrap">
+        <svg id="sun-arc" viewBox="0 0 300 170" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffd166" stop-opacity="0.55"/>
+              <stop offset="50%" stop-color="#ffd166"/>
+              <stop offset="100%" stop-color="#ff9f43" stop-opacity="0.55"/>
+            </linearGradient>
+          </defs>
+          <line x1="10" y1="150" x2="290" y2="150" class="arc-horizon"/>
+          <path id="arc-path" class="arc-path" d=""/>
+          <path id="arc-elapsed" class="arc-elapsed" d=""/>
+          <circle id="arc-dot" r="7" class="arc-dot" cx="-100" cy="-100"/>
+          <text x="18" y="165" class="arc-label" data-i18n="arcE">O</text>
+          <text x="147" y="165" class="arc-label" data-i18n="arcS">S</text>
+          <text x="274" y="165" class="arc-label" data-i18n="arcW">W</text>
+        </svg>
+        <div class="sun-times">
+          <div class="sun-time"><span class="sun-time-label" data-i18n="sunriseL">Sonnenaufgang</span><span class="sun-time-val" id="sunrise">–</span></div>
+          <div class="sun-time"><span class="sun-time-label" data-i18n="sunsetL">Sonnenuntergang</span><span class="sun-time-val" id="sunset">–</span></div>
+          <div class="sun-time"><span class="sun-time-label" data-i18n="dayLengthL">Tageslänge</span><span class="sun-time-val" id="daylength">–</span></div>
+        </div>
+      </div>
+      <div class="moon-box">
+        <div class="moon-phase-row">
+          <span class="moon-phase-icon" id="moon-phase-icon" aria-hidden="true"></span>
+          <div>
+            <div class="moon-phase-name" id="moon-phase-name">–</div>
+            <div class="moon-phase-sub" id="moon-phase-sub">–</div>
+          </div>
+        </div>
+        <div class="sun-times moon-times">
+          <div class="sun-time"><span class="sun-time-label" data-i18n="moonriseL">Mondaufgang</span><span class="sun-time-val" id="moonrise">–</span></div>
+          <div class="sun-time"><span class="sun-time-label" data-i18n="moonsetL">Monduntergang</span><span class="sun-time-val" id="moonset">–</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Rekorde ============ -->
+  <section class="card records-card" data-i18n-aria="recordsAria">
+    <div class="chart-head">
+      <h2 data-i18n="recordsL">Rekorde</h2>
+      <div class="seg" role="tablist" aria-label="Rekordperiode" data-i18n-aria="recScopeAria">
+        <button class="seg-btn" type="button" data-rec="month" role="tab" data-i18n="recScopeMonth">Monat</button>
+        <button class="seg-btn" type="button" data-rec="year" role="tab" data-i18n="recScopeYear">Jahr</button>
+        <button class="seg-btn active" type="button" data-rec="all" role="tab" data-i18n="recScopeAll">Gesamt</button>
+      </div>
+    </div>
+    <div class="records-grid" id="records-grid"></div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div>
+    <span class="footer-dot"></span>
+    <span id="footer-stand" data-i18n="footerWaiting">Warte auf Daten …</span>
+  </div>
+  <div class="footer-meta">
+    <span id="footer-data">Daten: WeatherDisplay (WDL)</span>
+    <span class="footer-sep" id="sep-coords">·</span>
+    <span class="mono" id="footer-coords"></span>
+    <span class="footer-sep">·</span>
+    <span id="footer-version"></span>
+  </div>
+</footer>
+
+<script src="vendor/suncalc.js"></script>
+<script src="vendor/chart.umd.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
