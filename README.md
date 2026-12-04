@@ -56,9 +56,9 @@ Stationsdaten und Beschriftungen sind über **`config.yaml`** konfigurierbar.
 - **60-Minuten-Sparkline** (1-Minuten-Werte) mit Hover-Tooltip, der **pixelidentisch zu den Chart.js-Tooltips** gestylt ist (Titel = Uhrzeit, Body = Temperatur, gleicher Hintergrund/Radius/Abstand, am Canvasrand geklemmt).
 - **KPI-Karten**: Wind (mit Kompass und Pfeil, der *aus* Windrichtung zeigt, Beaufort), Luftdruck (Tendenz, Δ 60 Min, Tagemin/Max, Abweichung von 1013,25 hPa), Luftfeuchte (Taupunkt, gefühlt, Nebel-/Sättigungshinweis), Niederschlag (Tag/Monat/Jahr, Rate, Max. Rate).
 - **Chart.js-Diagramme**: Temperatur 24 h, Luftdruck & Strahlung 24 h (doppelte Achse), Tagesübersicht 31 Tage + heute (Tagesmax/-min als Linien, Regen als Balken, letzter Punkt = heute mit Live-Werten ergänzt).
-- **Sonne & Mond**: Sonnenbogen mit Positionspunkt, Auf-/Untergang, Tageslänge; Mondphase mit korrekter Terminator-Geometrie (SVG), Beleuchtungsgrad, Mondauf-/untergang – berechnet über die in `config.yaml` hinterlegten Koordinaten.
+- **Sonne & Mond**: 3D-Hemisphäre (Sonnenstandsbild) mit echtem Sonnenverlauf aus Azimut/Höhe (Höhenkreise 30°/60°, Sonnenhöhe), Mondpfad (24-h-Fenster), Auf-/Untergang, Tageslänge; Mondphase mit korrekter Terminator-Geometrie (SVG), Beleuchtungsgrad, Mondauf-/untergang – berechnet über die in `config.yaml` hinterlegten Koordinaten.
 - **Rekorde** (Monat/Jahr/Gesamt): 14 Kategorien inkl. Datum, bei Böen und Ø-Wind mit Windrichtung.
-- **Zweisprachig**: Deutsch (de-AT) und Englisch (en-GB) über Segment-Button im Header; inkl. **lokalisierter Zahlen-/Datumsformate** (`1 023,7` ↔ `1,023.7`), Kompass- und Bogenbeschriftung (O/S/W ↔ E/S/W), Koordinaten (°O ↔ °E), „m ü. A.“ ↔ „m ASL“.
+- **Zweisprachig**: Deutsch (de-AT) und Englisch (en-GB) über Segment-Button im Header; inkl. **lokalisierter Zahlen-/Datumsformate** (`1 023,7` ↔ `1,023.7`), Kompass- und Kuppelbeschriftung (N/O/S/W ↔ N/E/S/W), Koordinaten (°O ↔ °E), „m ü. A.“ ↔ „m ASL“.
 - **Dark/Light-Theme** mit Toggle, CSS-Variablen pro Theme, Standard per Config (`ui.defaultTheme`).
 - **Vollständig self-hosted**: keine externen Requests, kein CDN, keine Schriftarten-Downloads, kein Tracking. APRS-Verweis ist ein reiner Klick-Link. Favicon ist eine Inline-Data-URI.
 - **Kein Build-Prozess**: reines HTML/CSS/JS (ES2020) + zwei lokal eingebundene Libraries.
@@ -248,7 +248,10 @@ Wichtige Format-Regeln, die der Parser (`js/app.js`) handhabt:
 ## Sonne & Mond
 
 - SunCalc liefert Position, Zeiten und Mondbeleuchtung für die Koordinaten aus `config.yaml`.
-- Sonnenbogen (SVG): Ost (links) → Süd (oben) → West (rechts); der gefüllte Teilbogen markiert den verstrichenen Tagesanteil, der Punkt die aktuelle Sonnenhöhe. Nachts ausgegraut, mit Hinweis.
+- **3D-Hemisphäre** (SVG, klassisches Sonnenstandsbild): der Sonnenverlauf wird aus den echten SunCalc-Positionen (Azimut + Höhe) abgetastet und stereografisch projiziert (Standpunkt Zenit, schräge Ansicht) – man sieht direkt, wie hoch die Sonne über dem Horizont steht. Gitter: Höhenkreise 30°/60°, Azimut-Linien alle 45°, Himmelsrichtungen N/O/S/W.
+- **Sonnenpfad** (gold): verstrichener Tagesverlauf solid mit Verlauf, Rest gestrichelt, aktuelle Position als leuchtender Punkt; nachts gedimmt, ohne Punkt. Die aktuelle Sonnenhöhe steht zusätzlich als Zahl („Sonnenhöhe“).
+- **Mondpfad** (silber): 24-h-Fenster um jetzt (−12 h … +12 h) aus den echten Mondpositionen, verstrichen solid, Rest gestrichelt; Abschnitte unter dem Horizont werden als neue Subpfade fortgesetzt. Mondpunkt (kleiner, silber) nur über dem Horizont.
+- Legende unter der Kuppel: gold = Sonne, silber = Mond (pro Sprache).
 - **Mondphase-Name** (aus `phase` 0…1 und `fraction` 0…1, Grenzwerte bewusst großzügig, um Sprünge zu vermeiden):
 
   | Bedingung | DE | EN |
@@ -341,6 +344,13 @@ ssh root@ZIEL '
 > `config.yaml` im Web-Root prüfen. Fehlt die Config, zeigt die Seite
 > generische Standardwerte und ein Hinweis-Banner.
 
+> **Caching:** Damit Browser nach einem Deploy keine veralteten
+> `index.html`/`js`/`css`-Dateien aus dem Cache liefern, im VHost
+> `Cache-Control: no-cache` setzen (Apache: `a2enmod headers`, dann im
+> VHost `Header set Cache-Control no-cache` via `<FilesMatch
+> "\.(html|js|css|yaml|txt)$">`). Ohne den Header zeigte die Seite nach
+> Updates teils alte JS-Dateien in Kombination mit neuem HTML.
+
 ## Tests
 
 ### Node-Parser-Suite (`test/test.js`, 115 Tests)
@@ -363,7 +373,8 @@ cd test && node test.js     # → "==== 115 ok, 0 FAIL ===="
 ### Browser-Tests (CDP, headless Chrome)
 
 Die Entwicklung wurde zusätzlich mit Chrome-DevTools-Protokoll-Skripten verifiziert
-(11 Hover-Checks der Sparkline, 58 i18n/Config-Checks auf der Live-Seite: Sprachwechsel
+(19 Checks der Sonnen-/Mond-Kuppel in Mittag-/Morgen-/Nachts-State, 11 Hover-Checks
+der Sparkline, 58 i18n/Config-Checks auf der Live-Seite: Sprachwechsel
 per Klick und URL, Subtitle aus der Config, Zahlenformate, Chart-Labels/Tooltips,
 APRS-Link, Screenshot-Abgleiche in Dark). Diese Skripte sind entwicklungszugehörig
 und nicht Teil der Auslieferung; bei Änderungen an `drawSparkline()`, `applyLang()`
@@ -390,3 +401,4 @@ Die Website zeigt ausschließlich eigene Stationsdaten; es werden keine personen
 | 2026-12-04 | Sparkline-Hover: Chart.js-identischer Tooltip (Punkt + 2-Zeilen-Tooltip, ohne Crosshair) |
 | 2026-12-04 | DE/EN-Sprachumschalter inkl. lokalisierter Formate; Dark/Light-Theme (auch als ?theme-URL-Parameter teilbar) |
 | 2026-12-04 | Alle Stationsdaten & Beschriftungen nach `config.yaml` ausgelagert (Header, Titel, Meta, Koordinaten, Grid, Callsign, Timezone, Polling) |
+| 2026-12-04 | Sonnen-/Mond-Karte: 3D-Hemisphäre (Sonnenstandsbild) mit Sonnen- und Mondpfad + Legende, kompakteres 3-Spalten-Layout; `Cache-Control: no-cache` im Apache-VHost gegen veraltete Caches |

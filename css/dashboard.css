@@ -17,6 +17,7 @@
   --c-hum: #2dd4bf;
   --c-rain: #5aa9ff;
   --c-solar: #ffd166;
+  --c-moon: #a9bad9;
   --c-uv: #c77dff;
   --c-good: #4ade80;
   --c-bad: #f87171;
@@ -47,6 +48,7 @@
 html[data-theme="light"] {
   color-scheme: light;
   --bg: #eef2f7;
+  --c-moon: #5b6b8f;
   --bg-gradient: radial-gradient(1200px 500px at 80% -10%, rgba(76, 201, 240, 0.14), transparent 60%),
                  radial-gradient(900px 420px at 0% 0%, rgba(179, 136, 255, 0.1), transparent 55%);
   --card: #ffffff;
@@ -494,23 +496,43 @@ html[data-theme="light"] .icon-moon { display: none; }
 
 .sun-layout {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 18px;
-  align-items: start;
+  grid-template-areas: "dome times moon";
+  grid-template-columns: minmax(320px, 430px) auto minmax(220px, 1fr);
+  gap: 20px 24px;
+  align-items: center;
 }
 
-.sun-arc-wrap { max-width: 520px; }
+.sun-arc-wrap { grid-area: dome; max-width: 430px; }
 #sun-arc { width: 100%; height: auto; display: block; }
-.arc-horizon { stroke: var(--grid-line); stroke-width: 1.5; }
+.arc-grid { fill: none; stroke: var(--grid-line); stroke-width: 1; opacity: .55; }
+.arc-grid .cardinal { stroke: var(--text-faint); stroke-width: 1.5; opacity: .9; }
+.arc-horizon { fill: none; stroke: var(--text-faint); stroke-width: 1.5; opacity: .75; }
 .arc-path { fill: none; stroke: var(--grid-line); stroke-width: 2; stroke-dasharray: 3 5; }
-.arc-elapsed { fill: none; stroke: url(#arcGrad); stroke-width: 3; stroke-linecap: round; }
+.arc-elapsed { fill: none; stroke: url(#arcGrad); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .arc-dot { fill: var(--c-solar); stroke: var(--bg); stroke-width: 2; filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.8)); }
 .arc-label { fill: var(--text-faint); font-size: 11px; font-family: var(--font); text-anchor: middle; }
+.arc-alt-lab { fill: var(--text-faint); font-size: 9px; font-family: var(--font); }
+.dome-legend {
+  display: flex;
+  gap: 18px;
+  justify-content: center;
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.legend-item { display: inline-flex; align-items: center; gap: 7px; }
+.legend-swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.legend-sun { background: var(--c-solar); }
+.legend-moon { background: var(--c-moon); }
+.arc-moon-elapsed { fill: none; stroke: var(--c-moon); stroke-width: 2; opacity: .85; }
+.arc-moon-path { fill: none; stroke: var(--c-moon); stroke-width: 1.5; stroke-dasharray: 2 5; opacity: .6; }
+.arc-moon-dot { fill: var(--c-moon); stroke: var(--bg); stroke-width: 2; filter: drop-shadow(0 0 5px rgba(169, 186, 217, 0.55)); }
+#sun-arc.dome-night .arc-sun { opacity: .4; }
 
 .sun-times {
-  margin-top: 10px;
+  grid-area: times;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
 }
 .moon-times { grid-template-columns: 1fr 1fr; margin-top: 14px; }
@@ -539,7 +561,7 @@ html[data-theme="light"] .icon-moon { display: none; }
   white-space: nowrap;
 }
 
-.moon-box { min-width: 0; }
+.moon-box { grid-area: moon; min-width: 0; }
 .moon-phase-row { display: flex; align-items: center; gap: 12px; }
 .moon-phase-icon { width: 44px; height: 44px; flex: none; display: inline-flex; }
 .moon-phase-icon svg { width: 100%; height: 100%; }
@@ -660,13 +682,21 @@ html[data-theme="light"] .icon-moon { display: none; }
   .records-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
+@media (max-width: 920px) {
+  .sun-layout {
+    grid-template-areas: "dome times" "moon moon";
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
 @media (max-width: 640px) {
   .grid { grid-template-columns: 1fr; }
   .hero, .kpi, .chart-card, .sun-card, .records-card { grid-column: span 1; }
   .hero { padding: 16px; }
   .temp-big { font-size: 52px; }
   .hero-icon { width: 70px; height: 70px; }
-  .sun-layout { grid-template-columns: 1fr; }
+  .sun-layout { grid-template-areas: "dome" "times" "moon"; grid-template-columns: 1fr; }
   .records-grid { grid-template-columns: 1fr; }
   .site-header { padding-top: 14px; }
 }

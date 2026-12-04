@@ -130,6 +130,9 @@ const I18N = {
             sunriseL: "Sonnenaufgang",
             sunsetL: "Sonnenuntergang",
             dayLengthL: "Tageslänge",
+            sunAltL: "Sonnenhöhe",
+            legendSun: "Sonne",
+            legendMoon: "Mond",
             moonriseL: "Mondaufgang",
             moonsetL: "Monduntergang",
             recordsL: "Rekorde",
@@ -142,7 +145,7 @@ const I18N = {
             sunMoonAria: "Sonne und Mond",
             recordsAria: "Rekorde",
             recScopeAria: "Rekordperiode",
-            arcE: "O", arcS: "S", arcW: "W",
+            arcN: "N", arcE: "O", arcS: "S", arcW: "W",
             footerWaiting: "Warte auf Daten …",
             footerData: sec => "Daten: WeatherDisplay (WDL) · Polling " + sec + " s",
             feelsL: "gefühlt",
@@ -259,6 +262,9 @@ const I18N = {
             sunriseL: "Sunrise",
             sunsetL: "Sunset",
             dayLengthL: "Day length",
+            sunAltL: "Sun elevation",
+            legendSun: "Sun",
+            legendMoon: "Moon",
             moonriseL: "Moonrise",
             moonsetL: "Moonset",
             recordsL: "Records",
@@ -271,7 +277,7 @@ const I18N = {
             sunMoonAria: "Sun and Moon",
             recordsAria: "Records",
             recScopeAria: "Record period",
-            arcE: "E", arcS: "S", arcW: "W",
+            arcN: "N", arcE: "E", arcS: "S", arcW: "W",
             footerWaiting: "Waiting for data …",
             footerData: sec => "Data: WeatherDisplay (WDL) · polling every " + sec + " s",
             feelsL: "feels like",
@@ -1185,32 +1191,10 @@ function renderSunMoon(d, now) {
     $("sunset").textContent = FMT.hm.format(times.sunset);
     $("daylength").textContent = fmtDur(times.sunset - times.sunrise);
 
-    // Bogen: Ost (links) → Süd (oben) → West (rechts)
-    const R = 120, cx = 150, cy = 150;
-    $("arc-path").setAttribute("d", `M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`);
-    const dot = $("arc-dot");
-    const elapsed = $("arc-elapsed");
-
-    if (pos.altitude >= 0 && now >= times.sunrise && now <= times.sunset) {
-        const t = (now - times.sunrise) / (times.sunset - times.sunrise);
-        const phi = Math.PI * (1 - Math.min(Math.max(t, 0), 1));
-        const x = cx + R * Math.cos(phi);
-        const y = cy - R * Math.sin(phi);
-        dot.setAttribute("cx", x);
-        dot.setAttribute("cy", y);
-        dot.style.display = "";
-        // Teilbogen von Osten bis zum aktuellen Punkt
-        const large = 0;
-        const sweep = 1; // von (cx-R, cy) über den Bogen nach rechts/oben
-        if (t < 0.01) {
-            elapsed.setAttribute("d", "");
-        } else {
-            elapsed.setAttribute("d", `M ${cx - R} ${cy} A ${R} ${R} 0 ${large} ${sweep} ${x} ${y}`);
-        }
-    } else {
-        dot.style.display = "none";
-        elapsed.setAttribute("d", "");
-    }
+    // 3D-Hemisphäre: Sonnenstandsbild aus echten Azimut/Höhe (SunCalc)
+    renderSunDome(times, pos, now);
+    $("sun-alt").textContent = pos.altitude >= 0 ?
+        `${Math.round(pos.altitude * 180 / Math.PI)}°` : "–";
 
     // Mond
     const illum = SunCalc.getMoonIllumination(now);
@@ -1222,6 +1206,161 @@ function renderSunMoon(d, now) {
     const times2 = moonTimesToday(now);
     $("moonrise").textContent = times2.rise ? FMT.hm.format(times2.rise) : "–";
     $("moonset").textContent = times2.set ? FMT.hm.format(times2.set) : "–";
+}
+
+/** SVG-Element mit Attributen erzeugen. */
+function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+}
+
+/** SunCalc-Azimut (0 = Süd, positiv nach Westen) → Kompassazimut in Grad
+    (0 = N, 90 = O, 180 = S, 270 = W). */
+function sunAzDeg(pos) {
+    return (pos.azimuth * 180 / Math.PI + 180) % 360;
+}
+
+/** Kompassazimut + Höhe (rad) → Bildpunkt der 3D-Hemisphäre.
+    Stereografische Projektion (Standpunkt: Zenit), schräg von oben
+    betrachtet: die Vertikale wird um k gestaucht, die Kuppel erscheint
+    als Halbkugel. Höhe 0° → Rand, 90° → Mittelpunkt. */
+function domePt(azDeg, altRad, R, cx, cy, k) {
+    const r = R * Math.cos(altRad) / (1 + Math.sin(altRad));
+    const a = azDeg * Math.PI / 180;
+    return [cx + r * Math.sin(a), cy - r * Math.cos(a) * k];
+}
+
+/** Zeichnet die 3D-Hemisphäre (Sonne-Hemisphäre, klassisches
+    Sonnenstandsbild): Horizont-Ellipse, Höhenkreise 30°/60°,
+    Himmelsrichtungen N/O/S/W + Spokes alle 45°, kompletter Tagesverlauf
+    (verstrichener Teil solid mit Verlauf, Rest gestrichelt),
+    aktuelle Sonnenposition als Punkt. */
+function renderSunDome(times, pos, now) {
+    const svg = $("sun-arc");
+    svg.innerHTML = "";
+    const cx = 150, cy = 118, R = 112, k = 0.62;
+    const nowMs = now.getTime();
+
+    // Verlauf für den verstrichenen Pfad (Ost → West)
+    const defs = svgEl("defs");
+    const grad = svgEl("linearGradient", { id: "arcGrad", gradientUnits: "userSpaceOnUse",
+        x1: cx - R, y1: cy, x2: cx + R, y2: cy });
+    grad.append(
+        svgEl("stop", { offset: "0%", "stop-color": "#ffd166", "stop-opacity": "0.55" }),
+        svgEl("stop", { offset: "50%", "stop-color": "#ffd166" }),
+        svgEl("stop", { offset: "100%", "stop-color": "#ff9f43", "stop-opacity": "0.55" }));
+    defs.append(grad);
+    svg.append(defs);
+
+    // Gitter: Höhenkreise 30°/60°, Azimut-Linien alle 45°, Horizont
+    const grid = svgEl("g", { class: "arc-grid" });
+    for (const hDeg of [30, 60]) {
+        const h = hDeg * Math.PI / 180;
+        const r = R * Math.cos(h) / (1 + Math.sin(h));
+        grid.append(svgEl("ellipse", { cx, cy, rx: r, ry: r * k }));
+    }
+    for (let a = 0; a < 360; a += 45) {
+        const [x, y] = domePt(a, 0, R, cx, cy, k);
+        grid.append(svgEl("line", { x1: cx, y1: cy, x2: x, y2: y,
+            class: a % 90 === 0 ? "cardinal" : undefined }));
+    }
+    grid.append(svgEl("ellipse", { cx, cy, rx: R, ry: R * k, class: "arc-horizon" }));
+    svg.append(grid);
+
+    // Beschriftung: Himmelsrichtungen + Höhenkreise
+    const lab = svgEl("g");
+    const addText = (x, y, txt, cls, anchor) => {
+        const e = svgEl("text", { x, y, class: cls, "text-anchor": anchor || "middle" });
+        e.textContent = txt;
+        lab.append(e);
+    };
+    addText(cx, cy - R * k - 10, t("arcN"), "arc-label");
+    addText(cx, cy + R * k + 16, t("arcS"), "arc-label");
+    addText(cx + R + 14, cy + 4, t("arcE"), "arc-label");
+    addText(cx - R - 14, cy + 4, t("arcW"), "arc-label");
+    for (const hDeg of [30, 60]) {
+        const h = hDeg * Math.PI / 180;
+        const r = R * Math.cos(h) / (1 + Math.sin(h));
+        addText(cx - 4, cy - r * k - 3, `${hDeg}°`, "arc-alt-lab", "end");
+    }
+    svg.append(lab);
+
+    // Sonnenverlauf: Sonnenauf- bis -untergang aus echten Positionen
+    const sun = svgEl("g", { class: "arc-sun" });
+    const toPath = pts => "M " + pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L ");
+    if (times.sunrise && times.sunset) {
+        const t0 = times.sunrise.getTime(), t1 = times.sunset.getTime(), N = 100;
+        const pts = [];
+        for (let i = 0; i <= N; i++) {
+            const tm = t0 + (t1 - t0) * i / N;
+            const p = SunCalc.getPosition(new Date(tm), STATION.lat, STATION.lon);
+            if (p.altitude > -0.02) {
+                pts.push({ tm, xy: domePt(sunAzDeg(p), p.altitude, R, cx, cy, k) });
+            }
+        }
+        if (pts.length >= 2) {
+            const before = pts.filter(p => p.tm <= nowMs).map(p => p.xy);
+            let after = pts.filter(p => p.tm > nowMs).map(p => p.xy);
+            if (before.length && after.length) after = [before[before.length - 1], ...after];
+            if (before.length >= 2) sun.append(svgEl("path", { d: toPath(before), class: "arc-elapsed" }));
+            if (after.length >= 2) sun.append(svgEl("path", { d: toPath(after), class: "arc-path" }));
+        }
+    }
+    // Aktuelle Sonnenposition (Punkt mit Glow)
+    const sunUp = pos.altitude >= 0 && times.sunrise && times.sunset &&
+        now >= times.sunrise && now <= times.sunset;
+    if (sunUp) {
+        const [x, y] = domePt(sunAzDeg(pos), pos.altitude, R, cx, cy, k);
+        sun.append(svgEl("circle", { cx: x, cy: y, r: 7, class: "arc-dot" }));
+    }
+    svg.append(sun);
+
+    // Mondverlauf: 24-h-Fenster um jetzt (−12 h … +12 h), gedämpft;
+    // verstrichener Teil solid, Rest gestrichelt; Abschnitte unter dem
+    // Horizont werden als neue Subpfade fortgesetzt.
+    const moon = svgEl("g", { class: "arc-moon" });
+    const m0 = nowMs - 12 * 3600e3, m1 = nowMs + 12 * 3600e3, mN = 288;
+    const mItems = [];
+    for (let i = 0; i <= mN; i++) {
+        const tm = m0 + (m1 - m0) * i / mN;
+        const mp = SunCalc.getMoonPosition(new Date(tm), STATION.lat, STATION.lon);
+        mItems.push(mp.altitude > -0.02 ?
+            { tm, xy: domePt(sunAzDeg(mp), mp.altitude, R, cx, cy, k) } : null);
+    }
+    const toMultiPath = items => {
+        let d = "", pen = false;
+        for (const p of items) {
+            if (!p) { pen = false; continue; }
+            d += (pen ? " L " : "M ") + p[0].toFixed(1) + " " + p[1].toFixed(1);
+            pen = true;
+        }
+        return d;
+    };
+    // Brücke an der "jetzt"-Grenze, damit solid und gestrichelt zusammenhängen
+    let bridge = null;
+    for (let i = 0; i < mItems.length - 1; i++) {
+        if (mItems[i] && mItems[i + 1] && mItems[i].tm <= nowMs && mItems[i + 1].tm > nowMs) {
+            bridge = mItems[i].xy;
+            break;
+        }
+    }
+    const mBefore = mItems.map(it => it && it.tm <= nowMs ? it.xy : null);
+    const mAfter = mItems.map(it => it && it.tm > nowMs ? it.xy : null);
+    if (bridge) {
+        const ai = mAfter.findIndex(p => p !== null);
+        if (ai >= 0) mAfter.splice(ai, 0, bridge);
+    }
+    const dBefore = toMultiPath(mBefore), dAfter = toMultiPath(mAfter);
+    if (dBefore) moon.append(svgEl("path", { d: dBefore, class: "arc-moon-elapsed" }));
+    if (dAfter) moon.append(svgEl("path", { d: dAfter, class: "arc-moon-path" }));
+    const moonPos = SunCalc.getMoonPosition(now, STATION.lat, STATION.lon);
+    if (moonPos.altitude >= 0) {
+        const [x, y] = domePt(sunAzDeg(moonPos), moonPos.altitude, R, cx, cy, k);
+        moon.append(svgEl("circle", { cx: x, cy: y, r: 5, class: "arc-moon-dot" }));
+    }
+    svg.append(moon);
+    svg.classList.toggle("dome-night", !sunUp);
 }
 
 /** Mondauf- und -untergang: nutzt SunCalc.getMoonTimes (exakte Lösung)
