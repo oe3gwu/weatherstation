@@ -403,3 +403,5 @@ Die Website zeigt ausschließlich eigene Stationsdaten; es werden keine personen
 | 2026-12-04 | DE/EN-Sprachumschalter inkl. lokalisierter Formate; Dark/Light-Theme (auch als ?theme-URL-Parameter teilbar) |
 | 2026-12-04 | Alle Stationsdaten & Beschriftungen nach `config.yaml` ausgelagert (Header, Titel, Meta, Koordinaten, Grid, Callsign, Timezone, Polling) |
 | 2026-12-04 | Sonnen-/Mond-Karte: 3D-Hemisphäre (Sonnenstandsbild) mit Sonnen- und Mondpfad + Legende, kompakteres 3-Spalten-Layout; `Cache-Control: no-cache` im Apache-VHost gegen veraltete Caches |
+| 2026-12-04 | Pfad-Konvention Sonne/Mond: solid = zurückgelegt (Aufgang → jetzt), gestrichelt = verbleibend + nächster Lauf nach dem Untergang (Prediction), Positionspunkt an der Grenze |
+| 2026-12-04 | Sonne-&-Mond-Karte neu angeordnet: Panels „Sonne“/„Mond“ mit 2-Spalten-Raster; Nachtlänge und Mondhöhe (wie Sonnenhöhe) als neue Felder, Höhen als Vollbreiten-Kacheln |
