@@ -507,8 +507,9 @@ html[data-theme="light"] .icon-moon { display: none; }
 .arc-grid { fill: none; stroke: var(--grid-line); stroke-width: 1; opacity: .55; }
 .arc-grid .cardinal { stroke: var(--text-faint); stroke-width: 1.5; opacity: .9; }
 .arc-horizon { fill: none; stroke: var(--text-faint); stroke-width: 1.5; opacity: .75; }
-.arc-path { fill: none; stroke: var(--grid-line); stroke-width: 2; stroke-dasharray: 3 5; }
-.arc-elapsed { fill: none; stroke: url(#arcGrad); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.arc-path { fill: none; stroke: url(#arcGrad); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.arc-elapsed { fill: none; stroke: var(--c-solar); stroke-width: 2; stroke-dasharray: 3 5; opacity: .55; }
+.arc-predicted { fill: none; stroke: var(--c-solar); stroke-width: 2; stroke-dasharray: 4 6; opacity: .7; }
 .arc-dot { fill: var(--c-solar); stroke: var(--bg); stroke-width: 2; filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.8)); }
 .arc-label { fill: var(--text-faint); font-size: 11px; font-family: var(--font); text-anchor: middle; }
 .arc-alt-lab { fill: var(--text-faint); font-size: 9px; font-family: var(--font); }
@@ -524,10 +525,10 @@ html[data-theme="light"] .icon-moon { display: none; }
 .legend-swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
 .legend-sun { background: var(--c-solar); }
 .legend-moon { background: var(--c-moon); }
-.arc-moon-elapsed { fill: none; stroke: var(--c-moon); stroke-width: 2; opacity: .85; }
-.arc-moon-path { fill: none; stroke: var(--c-moon); stroke-width: 1.5; stroke-dasharray: 2 5; opacity: .6; }
+.arc-moon-elapsed { fill: none; stroke: var(--c-moon); stroke-width: 1.5; stroke-dasharray: 2 5; opacity: .6; }
+.arc-moon-path { fill: none; stroke: var(--c-moon); stroke-width: 2; opacity: .85; }
 .arc-moon-dot { fill: var(--c-moon); stroke: var(--bg); stroke-width: 2; filter: drop-shadow(0 0 5px rgba(169, 186, 217, 0.55)); }
-#sun-arc.dome-night .arc-sun { opacity: .4; }
+.arc-moon-predicted { fill: none; stroke: var(--c-moon); stroke-width: 2; stroke-dasharray: 3 6; opacity: .7; }
 
 .sun-times {
   grid-area: times;

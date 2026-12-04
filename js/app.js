@@ -1286,40 +1286,54 @@ function renderSunDome(times, pos, now) {
     }
     svg.append(lab);
 
-    // Sonnenverlauf: Sonnenauf- bis -untergang aus echten Positionen
+    // Sonnenverlauf: nur den aktuellen Lauf (Auf- → Untergang) zeigen.
+    // Gestrichelt = zurückgelegt (Aufgang → jetzt), solid = was noch kommt
+    // (jetzt → Untergang), Punkt an der Grenze (= Position). Nach dem
+    // Untergang: nächster Lauf komplett solid (Preview).
     const sun = svgEl("g", { class: "arc-sun" });
     const toPath = pts => "M " + pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L ");
-    if (times.sunrise && times.sunset) {
-        const t0 = times.sunrise.getTime(), t1 = times.sunset.getTime(), N = 100;
+    const sunSample = (t0, t1, n = 100) => {
         const pts = [];
-        for (let i = 0; i <= N; i++) {
-            const tm = t0 + (t1 - t0) * i / N;
+        for (let i = 0; i <= n; i++) {
+            const tm = t0 + (t1 - t0) * i / n;
             const p = SunCalc.getPosition(new Date(tm), STATION.lat, STATION.lon);
-            if (p.altitude > -0.02) {
+            if (p.altitude > -0.02)
                 pts.push({ tm, xy: domePt(sunAzDeg(p), p.altitude, R, cx, cy, k) });
-            }
         }
-        if (pts.length >= 2) {
+        return pts;
+    };
+    const sunUp = !!times.sunrise && !!times.sunset &&
+        now >= times.sunrise && now <= times.sunset;
+    if (times.sunrise && times.sunset) {
+        if (sunUp) {
+            // Aktueller Lauf: zurückgelegt gestrichelt, Rest solid, Punkt
+            const pts = sunSample(times.sunrise.getTime(), times.sunset.getTime());
             const before = pts.filter(p => p.tm <= nowMs).map(p => p.xy);
             let after = pts.filter(p => p.tm > nowMs).map(p => p.xy);
             if (before.length && after.length) after = [before[before.length - 1], ...after];
             if (before.length >= 2) sun.append(svgEl("path", { d: toPath(before), class: "arc-elapsed" }));
             if (after.length >= 2) sun.append(svgEl("path", { d: toPath(after), class: "arc-path" }));
+            if (pos.altitude >= 0) {
+                const [x, y] = domePt(sunAzDeg(pos), pos.altitude, R, cx, cy, k);
+                sun.append(svgEl("circle", { cx: x, cy: y, r: 7, class: "arc-dot" }));
+            }
+        } else {
+            // Sonne untergegangen: nächster Lauf (Prediction) → gestrichelt
+            const nt = now < times.sunrise ? times :
+                SunCalc.getTimes(new Date(nowMs + 86400e3), STATION.lat, STATION.lon);
+            if (nt.sunrise && nt.sunset) {
+                const pts = sunSample(nt.sunrise.getTime(), nt.sunset.getTime());
+                if (pts.length >= 2)
+                    sun.append(svgEl("path", { d: toPath(pts.map(p => p.xy)), class: "arc-predicted" }));
+            }
         }
-    }
-    // Aktuelle Sonnenposition (Punkt mit Glow)
-    const sunUp = pos.altitude >= 0 && times.sunrise && times.sunset &&
-        now >= times.sunrise && now <= times.sunset;
-    if (sunUp) {
-        const [x, y] = domePt(sunAzDeg(pos), pos.altitude, R, cx, cy, k);
-        sun.append(svgEl("circle", { cx: x, cy: y, r: 7, class: "arc-dot" }));
     }
     svg.append(sun);
 
-    // Mondverlauf: passagen-basiert wie in Tracking-Software. Der letzte
-    // (laufende oder abgeschlossene) Lauf: zurückgelegter Teil solid,
-    // Rest (Mond noch oben) gestrichelt. Der nächste Lauf ("predicted"):
-    // komplett gestrichelt.
+    // Mondverlauf: gleiche Regeln wie die Sonne. Ist der Mond oben, zeigt
+    // der aktuelle Lauf (Aufgang → jetzt gestrichelt, jetzt → Untergang
+    // solid, Punkt an der Grenze); nach dem Monduntergang der nächste
+    // Lauf komplett solid (Preview).
     const moon = svgEl("g", { class: "arc-moon" });
     const moonXY = tm => {
         const mp = SunCalc.getMoonPosition(new Date(tm), STATION.lat, STATION.lon);
@@ -1343,7 +1357,7 @@ function renderSunDome(times, pos, now) {
             curRise = null;
         }
     }
-    const moonSample = (t0, t1, n) => {
+    const moonSample = (t0, t1, n = 60) => {
         const pts = [];
         for (let i = 0; i <= n; i++) {
             const p = moonXY(t0 + (t1 - t0) * i / n);
@@ -1353,35 +1367,31 @@ function renderSunDome(times, pos, now) {
     };
     const moonPathD = pts =>
         "M " + pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L ");
-    // Letzter Lauf: zurückgelegter Teil solid, Rest gestrichelt
-    let lastPass = null;
-    for (const pr of passes) if (pr[0] <= nowMs) lastPass = pr;
-    if (lastPass) {
-        const [r, s] = lastPass;
-        const elapsed = moonSample(r, Math.min(nowMs, s), 60);
+    // Aktueller Lauf (enthält jetzt) → Mond ist oben
+    let curPass = null;
+    for (const pr of passes) if (pr[0] <= nowMs && nowMs <= pr[1]) { curPass = pr; break; }
+    if (curPass) {
+        const [r, s] = curPass;
+        const elapsed = moonSample(r, nowMs, 60);
         if (elapsed.length >= 2)
             moon.append(svgEl("path", { d: moonPathD(elapsed), class: "arc-moon-elapsed" }));
-        if (nowMs < s) {
-            const rest = moonSample(nowMs, s, 40);
-            if (rest.length >= 2)
-                moon.append(svgEl("path", { d: moonPathD(rest), class: "arc-moon-path" }));
+        const rest = moonSample(nowMs, s, 40);
+        if (rest.length >= 2)
+            moon.append(svgEl("path", { d: moonPathD(rest), class: "arc-moon-path" }));
+        const mp = SunCalc.getMoonPosition(now, STATION.lat, STATION.lon);
+        const [x, y] = domePt(sunAzDeg(mp), mp.altitude, R, cx, cy, k);
+        moon.append(svgEl("circle", { cx: x, cy: y, r: 5, class: "arc-moon-dot" }));
+    } else {
+        // Mond untergegangen: nächster Lauf (Prediction) → gestrichelt
+        let nextPass = null;
+        for (const pr of passes) if (pr[0] > nowMs) { nextPass = pr; break; }
+        if (nextPass) {
+            const pts = moonSample(nextPass[0], nextPass[1], 60);
+            if (pts.length >= 2)
+                moon.append(svgEl("path", { d: moonPathD(pts), class: "arc-moon-predicted" }));
         }
     }
-    // Nächster Lauf: komplett gestrichelt ("predicted")
-    let nextPass = null;
-    for (const pr of passes) if (pr[0] > nowMs) { nextPass = pr; break; }
-    if (nextPass) {
-        const pts = moonSample(nextPass[0], nextPass[1], 60);
-        if (pts.length >= 2)
-            moon.append(svgEl("path", { d: moonPathD(pts), class: "arc-moon-path" }));
-    }
-    const moonPos = SunCalc.getMoonPosition(now, STATION.lat, STATION.lon);
-    if (moonPos.altitude >= 0) {
-        const [x, y] = domePt(sunAzDeg(moonPos), moonPos.altitude, R, cx, cy, k);
-        moon.append(svgEl("circle", { cx: x, cy: y, r: 5, class: "arc-moon-dot" }));
-    }
     svg.append(moon);
-    svg.classList.toggle("dome-night", !sunUp);
 }
 
 /** Mondauf- und -untergang: nutzt SunCalc.getMoonTimes (exakte Lösung)
