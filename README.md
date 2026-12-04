@@ -392,6 +392,8 @@ Sprachwechsel in Dark und Light.
 
 Die Website zeigt ausschließlich eigene Stationsdaten; es werden keine personenbezogenen Daten verarbeitet.
 
+Dieses Dashboard wurde 2026 per **Vibe Coding** mit dem [SCCH LLM2go](https://www.scch.at) (Modell `Qwen/Qwen3.8-27B-FP8`) entwickelt – der Footer der Website trägt denselben Credit.
+
 ## Historie
 
 | Datum | Ereignis |
@@ -405,3 +407,4 @@ Die Website zeigt ausschließlich eigene Stationsdaten; es werden keine personen
 | 2026-12-04 | Sonnen-/Mond-Karte: 3D-Hemisphäre (Sonnenstandsbild) mit Sonnen- und Mondpfad + Legende, kompakteres 3-Spalten-Layout; `Cache-Control: no-cache` im Apache-VHost gegen veraltete Caches |
 | 2026-12-04 | Pfad-Konvention Sonne/Mond: solid = zurückgelegt (Aufgang → jetzt), gestrichelt = verbleibend + nächster Lauf nach dem Untergang (Prediction), Positionspunkt an der Grenze |
 | 2026-12-04 | Sonne-&-Mond-Karte neu angeordnet: Panels „Sonne“/„Mond“ mit 2-Spalten-Raster; Nachtlänge und Mondhöhe (wie Sonnenhöhe) als neue Felder, Höhen als Vollbreiten-Kacheln |
+| 2026-12-04 | Footer-Credit + README: Dashboard per Vibe Coding mit dem SCCH LLM2go (Modell `Qwen/Qwen3.8-27B-FP8`, scch.at) entwickelt |
