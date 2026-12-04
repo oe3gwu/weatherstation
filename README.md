@@ -21,6 +21,9 @@ Stationsdaten und Beschriftungen sind über **`config.yaml`** konfigurierbar.
 | Dark Mode, Deutsch | Dark Mode, English |
 |:---:|:---:|
 | ![Dark, Deutsch](screenshots/dashboard-de-dark.png) | ![Dark, English](screenshots/dashboard-en-dark.png) |
+| Light Mode, Deutsch | Light Mode, English |
+|:---:|:---:|
+| ![Light, Deutsch](screenshots/dashboard-de-light.png) | ![Light, English](screenshots/dashboard-en-light.png) |
 | *Sparkline-Hover: Uhrzeit + Temperatur* | *per `?lang=en` umgeschaltet* |
 
 ---
@@ -124,7 +127,9 @@ weatherstation/
 │   └── suncalc.js                ← SunCalc 1.9.0 (ISC)
 ├── screenshots/
 │   ├── dashboard-de-dark.png
-│   └── dashboard-en-dark.png
+│   ├── dashboard-de-light.png
+│   ├── dashboard-en-dark.png
+│   └── dashboard-en-light.png
 └── test/
     ├── test.js                   ← Node-Testsuite (111 Tests) gegen Daten-Snapshots
     ├── clientrawcr.txt           ← Snapshot von clientraw.txt        (177 Felder)
