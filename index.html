@@ -216,13 +216,18 @@
           <span class="legend-item"><span class="legend-swatch legend-moon"></span><span data-i18n="legendMoon">Mond</span></span>
         </div>
       </div>
-      <div class="sun-times">
-        <div class="sun-time"><span class="sun-time-label" data-i18n="sunriseL">Sonnenaufgang</span><span class="sun-time-val" id="sunrise">–</span></div>
-        <div class="sun-time"><span class="sun-time-label" data-i18n="sunsetL">Sonnenuntergang</span><span class="sun-time-val" id="sunset">–</span></div>
-        <div class="sun-time"><span class="sun-time-label" data-i18n="dayLengthL">Tageslänge</span><span class="sun-time-val" id="daylength">–</span></div>
-        <div class="sun-time"><span class="sun-time-label" data-i18n="sunAltL">Sonnenhöhe</span><span class="sun-time-val" id="sun-alt">–</span></div>
+      <div class="sun-panel">
+        <div class="panel-title"><span data-i18n="legendSun">Sonne</span></div>
+        <div class="sun-times">
+          <div class="sun-time"><span class="sun-time-label" data-i18n="sunriseL">Sonnenaufgang</span><span class="sun-time-val" id="sunrise">–</span></div>
+          <div class="sun-time"><span class="sun-time-label" data-i18n="sunsetL">Sonnenuntergang</span><span class="sun-time-val" id="sunset">–</span></div>
+          <div class="sun-time"><span class="sun-time-label" data-i18n="dayLengthL">Tageslänge</span><span class="sun-time-val" id="daylength">–</span></div>
+          <div class="sun-time"><span class="sun-time-label" data-i18n="nightLengthL">Nachtlänge</span><span class="sun-time-val" id="nightlength">–</span></div>
+          <div class="sun-time sun-time-wide"><span class="sun-time-label" data-i18n="sunAltL">Sonnenhöhe</span><span class="sun-time-val" id="sun-alt">–</span></div>
+        </div>
       </div>
-      <div class="moon-box">
+      <div class="moon-panel">
+        <div class="panel-title"><span data-i18n="legendMoon">Mond</span></div>
         <div class="moon-phase-row">
           <span class="moon-phase-icon" id="moon-phase-icon" aria-hidden="true"></span>
           <div>
@@ -233,6 +238,7 @@
         <div class="sun-times moon-times">
           <div class="sun-time"><span class="sun-time-label" data-i18n="moonriseL">Mondaufgang</span><span class="sun-time-val" id="moonrise">–</span></div>
           <div class="sun-time"><span class="sun-time-label" data-i18n="moonsetL">Monduntergang</span><span class="sun-time-val" id="moonset">–</span></div>
+          <div class="sun-time sun-time-wide"><span class="sun-time-label" data-i18n="moonAltL">Mondhöhe</span><span class="sun-time-val" id="moon-alt">–</span></div>
         </div>
       </div>
     </div>

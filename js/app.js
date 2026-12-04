@@ -130,7 +130,9 @@ const I18N = {
             sunriseL: "Sonnenaufgang",
             sunsetL: "Sonnenuntergang",
             dayLengthL: "Tageslänge",
+            nightLengthL: "Nachtlänge",
             sunAltL: "Sonnenhöhe",
+            moonAltL: "Mondhöhe",
             legendSun: "Sonne",
             legendMoon: "Mond",
             moonriseL: "Mondaufgang",
@@ -262,7 +264,9 @@ const I18N = {
             sunriseL: "Sunrise",
             sunsetL: "Sunset",
             dayLengthL: "Day length",
+            nightLengthL: "Night length",
             sunAltL: "Sun elevation",
+            moonAltL: "Moon elevation",
             legendSun: "Sun",
             legendMoon: "Moon",
             moonriseL: "Moonrise",
@@ -1190,6 +1194,7 @@ function renderSunMoon(d, now) {
     $("sunrise").textContent = FMT.hm.format(times.sunrise);
     $("sunset").textContent = FMT.hm.format(times.sunset);
     $("daylength").textContent = fmtDur(times.sunset - times.sunrise);
+    $("nightlength").textContent = fmtDur(Math.max(0, 86400e3 - (times.sunset - times.sunrise)));
 
     // 3D-Hemisphäre: Sonnenstandsbild aus echten Azimut/Höhe (SunCalc)
     renderSunDome(times, pos, now);
@@ -1206,6 +1211,10 @@ function renderSunMoon(d, now) {
     const times2 = moonTimesToday(now);
     $("moonrise").textContent = times2.rise ? FMT.hm.format(times2.rise) : "–";
     $("moonset").textContent = times2.set ? FMT.hm.format(times2.set) : "–";
+    // Mondhöhe (wie Sonnenhöhe: nur über dem Horizont)
+    const mpos = SunCalc.getMoonPosition(now, STATION.lat, STATION.lon);
+    $("moon-alt").textContent = mpos.altitude >= 0 ?
+        `${Math.round(mpos.altitude * 180 / Math.PI)}°` : "–";
 }
 
 /** SVG-Element mit Attributen erzeugen. */
@@ -1287,9 +1296,9 @@ function renderSunDome(times, pos, now) {
     svg.append(lab);
 
     // Sonnenverlauf: nur den aktuellen Lauf (Auf- → Untergang) zeigen.
-    // Gestrichelt = zurückgelegt (Aufgang → jetzt), solid = was noch kommt
+    // Solid = zurückgelegt (Aufgang → jetzt), gestrichelt = was noch kommt
     // (jetzt → Untergang), Punkt an der Grenze (= Position). Nach dem
-    // Untergang: nächster Lauf komplett solid (Preview).
+    // Untergang: nächster Lauf komplett gestrichelt (Prediction).
     const sun = svgEl("g", { class: "arc-sun" });
     const toPath = pts => "M " + pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L ");
     const sunSample = (t0, t1, n = 100) => {
@@ -1306,7 +1315,7 @@ function renderSunDome(times, pos, now) {
         now >= times.sunrise && now <= times.sunset;
     if (times.sunrise && times.sunset) {
         if (sunUp) {
-            // Aktueller Lauf: zurückgelegt gestrichelt, Rest solid, Punkt
+            // Aktueller Lauf: zurückgelegt solid, Rest gestrichelt, Punkt
             const pts = sunSample(times.sunrise.getTime(), times.sunset.getTime());
             const before = pts.filter(p => p.tm <= nowMs).map(p => p.xy);
             let after = pts.filter(p => p.tm > nowMs).map(p => p.xy);
@@ -1331,9 +1340,9 @@ function renderSunDome(times, pos, now) {
     svg.append(sun);
 
     // Mondverlauf: gleiche Regeln wie die Sonne. Ist der Mond oben, zeigt
-    // der aktuelle Lauf (Aufgang → jetzt gestrichelt, jetzt → Untergang
-    // solid, Punkt an der Grenze); nach dem Monduntergang der nächste
-    // Lauf komplett solid (Preview).
+    // der aktuelle Lauf (Aufgang → jetzt solid, jetzt → Untergang
+    // gestrichelt, Punkt an der Grenze); nach dem Monduntergang der
+    // nächste Lauf komplett gestrichelt (Prediction).
     const moon = svgEl("g", { class: "arc-moon" });
     const moonXY = tm => {
         const mp = SunCalc.getMoonPosition(new Date(tm), STATION.lat, STATION.lon);

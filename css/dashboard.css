@@ -496,8 +496,8 @@ html[data-theme="light"] .icon-moon { display: none; }
 
 .sun-layout {
   display: grid;
-  grid-template-areas: "dome times moon";
-  grid-template-columns: minmax(320px, 430px) auto minmax(220px, 1fr);
+  grid-template-areas: "dome sun moon";
+  grid-template-columns: minmax(300px, 430px) 1fr 1fr;
   gap: 20px 24px;
   align-items: center;
 }
@@ -507,8 +507,8 @@ html[data-theme="light"] .icon-moon { display: none; }
 .arc-grid { fill: none; stroke: var(--grid-line); stroke-width: 1; opacity: .55; }
 .arc-grid .cardinal { stroke: var(--text-faint); stroke-width: 1.5; opacity: .9; }
 .arc-horizon { fill: none; stroke: var(--text-faint); stroke-width: 1.5; opacity: .75; }
-.arc-path { fill: none; stroke: url(#arcGrad); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.arc-elapsed { fill: none; stroke: var(--c-solar); stroke-width: 2; stroke-dasharray: 3 5; opacity: .55; }
+.arc-path { fill: none; stroke: var(--c-solar); stroke-width: 2; stroke-dasharray: 4 6; opacity: .7; }
+.arc-elapsed { fill: none; stroke: url(#arcGrad); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .arc-predicted { fill: none; stroke: var(--c-solar); stroke-width: 2; stroke-dasharray: 4 6; opacity: .7; }
 .arc-dot { fill: var(--c-solar); stroke: var(--bg); stroke-width: 2; filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.8)); }
 .arc-label { fill: var(--text-faint); font-size: 11px; font-family: var(--font); text-anchor: middle; }
@@ -525,18 +525,32 @@ html[data-theme="light"] .icon-moon { display: none; }
 .legend-swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
 .legend-sun { background: var(--c-solar); }
 .legend-moon { background: var(--c-moon); }
-.arc-moon-elapsed { fill: none; stroke: var(--c-moon); stroke-width: 1.5; stroke-dasharray: 2 5; opacity: .6; }
-.arc-moon-path { fill: none; stroke: var(--c-moon); stroke-width: 2; opacity: .85; }
+.arc-moon-elapsed { fill: none; stroke: var(--c-moon); stroke-width: 2; opacity: .85; }
+.arc-moon-path { fill: none; stroke: var(--c-moon); stroke-width: 1.5; stroke-dasharray: 2 5; opacity: .6; }
 .arc-moon-dot { fill: var(--c-moon); stroke: var(--bg); stroke-width: 2; filter: drop-shadow(0 0 5px rgba(169, 186, 217, 0.55)); }
 .arc-moon-predicted { fill: none; stroke: var(--c-moon); stroke-width: 2; stroke-dasharray: 3 6; opacity: .7; }
 
+.sun-panel, .moon-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.panel-title {
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-faint);
+}
+
 .sun-times {
-  grid-area: times;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
 }
-.moon-times { grid-template-columns: 1fr 1fr; margin-top: 14px; }
+.moon-times { grid-template-columns: 1fr 1fr; }
+.sun-time-wide { grid-column: 1 / -1; }
 
 .sun-time {
   background: var(--seg-bg);
@@ -562,7 +576,6 @@ html[data-theme="light"] .icon-moon { display: none; }
   white-space: nowrap;
 }
 
-.moon-box { grid-area: moon; min-width: 0; }
 .moon-phase-row { display: flex; align-items: center; gap: 12px; }
 .moon-phase-icon { width: 44px; height: 44px; flex: none; display: inline-flex; }
 .moon-phase-icon svg { width: 100%; height: 100%; }
@@ -685,7 +698,7 @@ html[data-theme="light"] .icon-moon { display: none; }
 
 @media (max-width: 920px) {
   .sun-layout {
-    grid-template-areas: "dome times" "moon moon";
+    grid-template-areas: "dome sun" "moon moon";
     grid-template-columns: 1fr 1fr;
     align-items: start;
   }
@@ -697,7 +710,7 @@ html[data-theme="light"] .icon-moon { display: none; }
   .hero { padding: 16px; }
   .temp-big { font-size: 52px; }
   .hero-icon { width: 70px; height: 70px; }
-  .sun-layout { grid-template-areas: "dome" "times" "moon"; grid-template-columns: 1fr; }
+  .sun-layout { grid-template-areas: "dome" "sun" "moon"; grid-template-columns: 1fr; }
   .records-grid { grid-template-columns: 1fr; }
   .site-header { padding-top: 14px; }
 }
