@@ -52,10 +52,10 @@ Stationsdaten und Beschriftungen sind über **`config.yaml`** konfigurierbar.
 
 - **Live-Daten** direkt aus den WeatherDisplay-Dateien (`clientraw*.txt`) via `fetch()` + `Last-Modified`-Vergleich – der Abfragetakt ist konfigurierbar (`ui.refreshSec`).
 - **Voll konfigurierbar über `config.yaml`**: Stationsname, Subtitle-Ortzeile, `<title>`, Meta-Description, Koordinaten, Höhe, QTH-Grid, Callsign, APRS-Link, Zeitzone, Standard-Sprache/-Theme, Polling-Intervall und Dateinamen. Details in [Konfiguration](#konfiguration-configyaml).
-- **Aktuelle Bedingungen** im Hero-Bereich: Temperatur, Wetterzustand, H/L-Tagestempel, gefühlt, Taupunkt, dazu vier Stat-Blöcke (Wind, Luftdruck, Luftfeuchte, UV & Strahlung).
+- **Aktuelle Bedingungen** im Hero-Bereich: Temperatur, Wetterzustand, H/L-Tagestempel, gefühlt, Taupunkt, dazu vier Stat-Blöcke (Wind, Luftdruck, Luftfeuchte, UV & Sonnenstrahlung).
 - **60-Minuten-Sparkline** (1-Minuten-Werte) mit Hover-Tooltip, der **pixelidentisch zu den Chart.js-Tooltips** gestylt ist (Titel = Uhrzeit, Body = Temperatur, gleicher Hintergrund/Radius/Abstand, am Canvasrand geklemmt).
 - **KPI-Karten**: Wind (mit Kompass und Pfeil, der *aus* Windrichtung zeigt, Beaufort), Luftdruck (Tendenz, Δ 60 Min, Tagemin/Max, Abweichung von 1013,25 hPa), Luftfeuchte (Taupunkt, gefühlt, Nebel-/Sättigungshinweis), Niederschlag (Tag/Monat/Jahr, Rate, Max. Rate).
-- **Chart.js-Diagramme**: Temperatur 24 h, Luftdruck & Strahlung 24 h (doppelte Achse), Tagesübersicht 31 Tage + heute (Tagesmax/-min als Linien, Regen als Balken, letzter Punkt = heute mit Live-Werten ergänzt).
+- **Chart.js-Diagramme**: Temperatur 24 h, Luftdruck & Sonnenstrahlung 24 h (doppelte Achse), Tagesübersicht 31 Tage + heute (Tagesmax/-min als Linien, Regen als Balken, letzter Punkt = heute mit Live-Werten ergänzt).
 - **Sonne & Mond**: 3D-Hemisphäre (Sonnenstandsbild) mit echtem Sonnen- und Mondverlauf aus Azimut/Höhe (Höhenkreise 30°/60°, Positionspunkt an der zurückgelegt/verbleibend-Grenze), Auf-/Untergang, Tages- und Nachtlänge, Sonnen- und Mondhöhe; nach dem Untergang jeweils der nächste Lauf als gestrichelte Prediction; Mondphase mit korrekter Terminator-Geometrie (SVG), Beleuchtungsgrad, Mondauf-/untergang – berechnet über die in `config.yaml` hinterlegten Koordinaten.
 - **Rekorde** (Monat/Jahr/Gesamt): 14 Kategorien inkl. Datum, bei Böen und Ø-Wind mit Windrichtung.
 - **Zweisprachig**: Deutsch (de-AT) und Englisch (en-GB) über Segment-Button im Header; inkl. **lokalisierter Zahlen-/Datumsformate** (`1 023,7` ↔ `1,023.7`), Kompass- und Kuppelbeschriftung (N/O/S/W ↔ N/E/S/W), Koordinaten (°O ↔ °E), „m ü. A.“ ↔ „m ASL“.
@@ -177,7 +177,7 @@ Wichtige Format-Regeln, die der Parser (`js/app.js`) handhabt:
 | 112 | Heat Index, °C | – | – |
 | 113 | Tages-Windmax (Ø), km/h | 5,5 | KPI |
 | 117 | Windrichtung Ø (1 Min), ° | 16 | KPI-Sub |
-| 127 | Strahlung, W/m² | 0 | Hero-Stat |
+| 127 | Sonnenstrahlung, W/m² | 0 | Hero-Stat |
 | 130 | Gefühlt, °C | −6,5 | Hero |
 | 131 | Tages-Luftdruckmax, hPa | 1025,1 | KPI |
 | 132 | Tages-Luftdruckmin, hPa | 1023,7 | KPI |
@@ -198,7 +198,7 @@ Wichtige Format-Regeln, die der Parser (`js/app.js`) handhabt:
 | 181 | **Temperatur** (→ Sparkline; Index 59 = „jetzt“, Tooltip-Zeit = jetzt − (59−i) Min) |
 | 241 | Luftfeuchte |
 | 301 | Luftdruck |
-| 421 | Strahlung |
+| 421 | Sonnenstrahlung |
 
 ### `clientrawdaily.txt` – 31 Tage (ältester … gestern; heute fehlt, wird mit Live-Wert ergänzt) (min. Länge 232)
 
@@ -215,12 +215,12 @@ Wichtige Format-Regeln, die der Parser (`js/app.js`) handhabt:
 | 21–40 + 566–569 | Temperatur 24 h (20 Werte + letzte 4 Stunden) |
 | 439–458 + 574–577 | Luftdruck 24 h |
 | 459–478 + 578–581 | dazugehörige UTC-Zeitstempel „HH:MM“ |
-| 491–510 + 582–585 | Strahlung 24 h |
+| 491–510 + 582–585 | Sonnenstrahlung 24 h |
 | 61 … | Rekorde **Monat** (14 × 6 Felder) |
 | 187 … | Rekorde **Jahr** |
 | 313 … | Rekorde **Gesamt** |
-| 660 / 672 / 684 | Rekord: Max. Strahlung (Monat/Jahr/Gesamt) |
-| 666 / 678 / 690 | Rekord: Max. UV-Index (Strahlungs-Record + 6) |
+| 660 / 672 / 684 | Rekord: Max. Sonnenstrahlung (Monat/Jahr/Gesamt) |
+| 666 / 678 / 690 | Rekord: Max. UV-Index (Sonnenstrahlungs-Record + 6) |
 | 729 / 741 / 753 | Rekord: Max. Taupunkt |
 | 735 / 747 / 759 | Rekord: Min. Taupunkt |
 | 696 | Sonnenstunden heute |
@@ -408,3 +408,4 @@ Dieses Dashboard wurde 2026 **KI-gestützt entwickelt** (Large Language Model): 
 | 2026-12-04 | Pfad-Konvention Sonne/Mond: solid = zurückgelegt (Aufgang → jetzt), gestrichelt = verbleibend + nächster Lauf nach dem Untergang (Prediction), Positionspunkt an der Grenze |
 | 2026-12-04 | Sonne-&-Mond-Karte neu angeordnet: Panels „Sonne“/„Mond“ mit 2-Spalten-Raster; Nachtlänge und Mondhöhe (wie Sonnenhöhe) als neue Felder, Höhen als Vollbreiten-Kacheln |
 | 2026-12-04 | Footer-Hinweis + README: KI-gestützte Entwicklung (SCCH LLM2go, Modell `Qwen/Qwen3.8-27B-FP8`, scch.at) |
+| 2026-12-05 | Umbenennung „UV & Strahlung“ → „UV & Sonnenstrahlung“ (DE; EN bereits „UV & Solar“) – der Begriff „Strahlung“ bleibt für zukünftige Radionsensorik (Geigerzähler) frei |

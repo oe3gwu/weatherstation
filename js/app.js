@@ -97,7 +97,7 @@ const I18N = {
             statWindSub: "aktuell / Ø 1 Min",
             statBaro: "Luftdruck",
             statHum: "Luftfeuchte",
-            statUv: "UV & Strahlung",
+            statUv: "UV & Sonnenstrahlung",
             sparkTitle: "Temperatur · letzte 60 Minuten",
             kpiWind: "Wind",
             kpiBaro: "Luftdruck",
@@ -122,7 +122,7 @@ const I18N = {
             rainRateMaxL: "Max. Rate",
             chartTemp: "Temperatur",
             chart24h: "letzte 24 Stunden",
-            chartBaroSolar: "Luftdruck & Strahlung",
+            chartBaroSolar: "Luftdruck & Sonnenstrahlung",
             chartDays: "Tageübersicht",
             chartDaysSub: "Tagesmax / Tagesmin & Regen · letzte 31 Tage + heute",
             sunMoon: "Sonne & Mond",
@@ -172,12 +172,12 @@ const I18N = {
             legendCurrentL: "aktuell",
             dsTempL: "Temperatur",
             dsBaroL: "Luftdruck",
-            dsSolarL: "Strahlung",
+            dsSolarL: "Sonnenstrahlung",
             dsRainL: "Regen",
             dsDayMaxL: "Tagesmaximum",
             dsDayMinL: "Tagesminimum",
             tipBaroL: "Luftdruck",
-            tipSolarL: "Strahlung",
+            tipSolarL: "Sonnenstrahlung",
             tipRainL: "Regen",
             todayParenL: "(heute)",
             illuminationL: "Beleuchtung",
@@ -209,7 +209,7 @@ const I18N = {
             recBaroMin: "Min. Luftdruck", recBaroMax: "Max. Luftdruck",
             recRainDayMax: "Max. Regen (Tag)", recRainHourMax: "Max. Regen (Stunde)",
             recWindAvgMax: "Max. Ø Wind", recChillMin: "Min. Windchill",
-            recSolarMax: "Max. Strahlung", recUvMax: "Max. UV-Index",
+            recSolarMax: "Max. Sonnenstrahlung", recUvMax: "Max. UV-Index",
             recDewMax: "Max. Taupunkt", recDewMin: "Min. Taupunkt"
         }
     },
@@ -232,7 +232,7 @@ const I18N = {
             statWindSub: "current / Ø 1 min",
             statBaro: "Pressure",
             statHum: "Humidity",
-            statUv: "UV & Solar",
+            statUv: "UV & Solar radiation",
             sparkTitle: "Temperature · last 60 minutes",
             kpiWind: "Wind",
             kpiBaro: "Pressure",
@@ -257,7 +257,7 @@ const I18N = {
             rainRateMaxL: "Max. rate",
             chartTemp: "Temperature",
             chart24h: "last 24 hours",
-            chartBaroSolar: "Pressure & Solar",
+            chartBaroSolar: "Pressure & Solar radiation",
             chartDays: "Daily overview",
             chartDaysSub: "Daily max / min & rain · last 31 days + today",
             sunMoon: "Sun & Moon",
@@ -739,7 +739,7 @@ function renderHero(d, now) {
     $("stat-hum-detail").textContent =
         `${t("todayL")} ${fmtNum(c.humidityDayLow, 0)}–${fmtNum(c.humidityDayHigh, 0)} % · ${t("dewShortL")} ${fmtTemp(c.dew)}`;
 
-    // Stat: UV & Strahlung
+    // Stat: UV & Sonnenstrahlung
     $("stat-uv").textContent = `UV ${fmtNum(c.uv, 1)} (${uvCategory(c.uv)})`;
     $("stat-uv-detail").textContent =
         `${fmtNum(c.solar, 0)} W/m² · ${fmtNum(d.extra.sunHoursToday, 0)} ${t("hSunL")}`;
@@ -1022,7 +1022,7 @@ function renderCharts(d, now) {
         ["--c-temp", `${t("legendCurrentL")} ${fmtTemp(d.current.temp)}`]
     ]);
 
-    /* 24 h Luftdruck + Strahlung */
+    /* 24 h Luftdruck + Sonnenstrahlung */
     state.charts.baro24 = new Chart($("chart-baro24"), {
         type: "line",
         data: {
