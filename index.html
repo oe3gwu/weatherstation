@@ -93,7 +93,9 @@
     </div>
   </section>
 
-  <!-- ============ KPI: Wind ============ -->
+  <!-- ============ KPI-Reihe (weit: 3+2, mittel: 2+2+1, schmal: 1) ============ -->
+  <div class="kpi-row">
+
   <section class="card kpi kpi-wind" aria-label="Wind" data-i18n-aria="kpiWind">
     <div class="kpi-head">
       <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M3 8h9.5a2.5 2.5 0 1 0-2.4-3.2M3 12h13.5a2.5 2.5 0 1 1-2.4 3.2M3 16h7.5a2.2 2.2 0 1 1-2.1 2.9"/></svg></span>
@@ -176,6 +178,26 @@
     </div>
   </section>
 
+  <!-- ============ KPI: Strahlung ============ -->
+  <section class="card kpi kpi-rad" id="kpi-rad" hidden aria-label="Strahlung" data-i18n-aria="kpiRad">
+    <div class="kpi-head">
+      <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2" fill="currentColor"/><path id="kpi-rad-blade" fill="currentColor" d="M10 8.54 L7.25 3.77 A9.5 9.5 0 0 1 16.75 3.77 L14 8.54 A4 4 0 0 0 10 8.54 Z"/><use href="#kpi-rad-blade" transform="rotate(120 12 12)"/><use href="#kpi-rad-blade" transform="rotate(240 12 12)"/></svg></span>
+      <span class="kpi-title" data-i18n="kpiRad">Strahlung</span>
+    </div>
+    <div class="kpi-big"><span id="rad-now">–</span><small>µSv/h</small></div>
+    <div class="kpi-grid2">
+      <div><span class="kpi-mini-label" data-i18n="radMin24">Min 24 h</span><span class="kpi-mini-val" id="rad-min24">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="radMax24">Max 24 h</span><span class="kpi-mini-val" id="rad-max24">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="radAvg24">Ø 24 h</span><span class="kpi-mini-val" id="rad-avg24">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="radUpd">Stand</span><span class="kpi-mini-val" id="rad-upd">–</span></div>
+    </div>
+    <div class="kpi-foot">
+      <div class="kpi-foot-text"><div class="kpi-dir" id="rad-note" data-i18n="radNote">Hintergrundstrahlung</div></div>
+    </div>
+  </section>
+
+  </div><!-- /.kpi-row -->
+
   <!-- ============ Charts 24h ============ -->
   <section class="card chart-card" data-i18n-aria="chartTempAria">
     <div class="chart-head">
@@ -185,21 +207,45 @@
     <div class="chart-box"><canvas id="chart-temp24"></canvas></div>
   </section>
 
-  <section class="card chart-card" data-i18n-aria="chartBaroSolarAria">
+  <section class="card chart-card" data-i18n-aria="chartBaroAria">
     <div class="chart-head">
-      <h2><span data-i18n="chartBaroSolar">Luftdruck &amp; Sonnenstrahlung</span> <span class="chart-sub" data-i18n="chart24h">letzte 24&nbsp;Stunden</span></h2>
+      <h2><span data-i18n="chartBaro">Luftdruck</span> <span class="chart-sub" data-i18n="chart24h">letzte 24&nbsp;Stunden</span></h2>
       <div class="chart-legend" id="legend-baro"></div>
     </div>
     <div class="chart-box"><canvas id="chart-baro24"></canvas></div>
   </section>
 
+  <section class="card chart-card" id="rad-card" hidden data-i18n-aria="chartRadAria">
+    <div class="chart-head">
+      <h2><span data-i18n="chartRad">Beta- &amp; Gammastrahlung</span> <span class="chart-sub" data-i18n="chartRadSub">Dosisrate · letzte 24&nbsp;Stunden</span></h2>
+      <div class="chart-legend" id="legend-rad"></div>
+    </div>
+    <div class="chart-box"><canvas id="chart-rad24"></canvas></div>
+  </section>
+
+  <section class="card chart-card" data-i18n-aria="chartSolarAria">
+    <div class="chart-head">
+      <h2><span data-i18n="chartSolar">Sonnenstrahlung</span> <span class="chart-sub" data-i18n="chart24h">letzte 24&nbsp;Stunden</span></h2>
+      <div class="chart-legend" id="legend-solar"></div>
+    </div>
+    <div class="chart-box"><canvas id="chart-solar24"></canvas></div>
+  </section>
+
   <!-- ============ Chart 30 Tage ============ -->
   <section class="card chart-card chart-wide" data-i18n-aria="chartDaysAria">
     <div class="chart-head">
-      <h2><span data-i18n="chartDays">Tageübersicht</span> <span class="chart-sub" data-i18n="chartDaysSub">Tagesmax / Tagesmin &amp; Regen · letzte 31 Tage + heute</span></h2>
+      <h2><span data-i18n="chartDays">Tageübersicht</span> <span class="chart-sub" id="chart-days-sub" data-i18n="chartDaysSub">Tagesmax / Tagesmin &amp; Regen · letzte 31 Tage + heute</span></h2>
+      <div class="seg" role="tablist" aria-label="Übersichtsmodus" data-i18n-aria="ovModeAria">
+        <button class="seg-btn active" type="button" data-ov="temp" data-i18n="ovTemp">Temperatur</button>
+        <button class="seg-btn" type="button" data-ov="rad" data-i18n="ovRad">Strahlung</button>
+      </div>
       <div class="chart-legend" id="legend-days"></div>
     </div>
-    <div class="chart-box chart-box-tall"><canvas id="chart-days"></canvas></div>
+    <div class="chart-box chart-box-tall">
+      <canvas id="chart-days"></canvas>
+      <canvas id="chart-days-rad" hidden></canvas>
+      <div class="chart-empty" id="days-rad-empty" hidden data-i18n="noRadDataL">Noch keine Strahlungsdaten</div>
+    </div>
   </section>
 
   <!-- ============ Sonne & Mond ============ -->
@@ -255,15 +301,6 @@
       </div>
     </div>
     <div class="records-grid" id="records-grid"></div>
-  </section>
-
-  <!-- ============ Strahlung ============ -->
-  <section class="card chart-card chart-wide" id="rad-card" hidden data-i18n-aria="chartRadAria">
-    <div class="chart-head">
-      <h2><span data-i18n="chartRad">Strahlung</span> <span class="chart-sub" data-i18n="chartRadSub">Dosisrate · letzte 24&nbsp;Stunden</span></h2>
-      <div class="chart-legend" id="legend-rad"></div>
-    </div>
-    <div class="chart-box"><canvas id="chart-rad24"></canvas></div>
   </section>
 
 </main>

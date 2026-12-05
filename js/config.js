@@ -50,7 +50,8 @@ const WxConfig = (() => {
                 crh: "clientrawhour.txt",
                 crd: "clientrawdaily.txt",
                 cre: "clientrawextra.txt",
-                rad: ""
+                rad: "",
+                rad31: ""
             }
         }
     };

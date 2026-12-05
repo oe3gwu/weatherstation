@@ -103,6 +103,7 @@ const I18N = {
             kpiBaro: "Luftdruck",
             kpiHum: "Luftfeuchte",
             kpiRain: "Niederschlag",
+            kpiRad: "Strahlung",
             windAvg1: "Ø 1 Min",
             windGusts: "Böen (1 Min)",
             maxToday: "Max heute",
@@ -120,14 +121,25 @@ const I18N = {
             rainYearL: "Jahr",
             rainRateL: "Regenrate",
             rainRateMaxL: "Max. Rate",
+            radMin24: "Min 24 h",
+            radMax24: "Max 24 h",
+            radAvg24: "Ø 24 h",
+            radUpd: "Stand",
+            radNote: "Hintergrundstrahlung",
             chartTemp: "Temperatur",
             chart24h: "letzte 24 Stunden",
-            chartBaroSolar: "Luftdruck & Sonnenstrahlung",
+            chartBaro: "Luftdruck",
+            chartSolar: "Sonnenstrahlung",
             chartDays: "Tageübersicht",
             chartDaysSub: "Tagesmax / Tagesmin & Regen · letzte 31 Tage + heute",
-            chartRad: "Strahlung",
+            chartDaysSubRad: "Tagesmax / Tagesmin Dosisrate · letzte 31 Tage + heute",
+            ovTemp: "Temperatur",
+            ovRad: "Strahlung",
+            ovModeAria: "Übersichtsmodus",
+            noRadDataL: "Noch keine Strahlungsdaten",
+            chartRad: "Beta- & Gammastrahlung",
             chartRadSub: "Dosisrate · letzte 24 Stunden",
-            chartRadAria: "Strahlung: Dosisrate in µSv/h, letzte 24 Stunden",
+            chartRadAria: "Beta- und Gammastrahlung: Dosisrate in µSv/h, letzte 24 Stunden",
             sunMoon: "Sonne & Mond",
             todayL: "heute",
             sunriseL: "Sonnenaufgang",
@@ -145,8 +157,9 @@ const I18N = {
             recScopeYear: "Jahr",
             recScopeAll: "Gesamt",
             chartTempAria: "Temperatur letzte 24 Stunden",
-            chartBaroSolarAria: "Luftdruck und Sonnenstrahlung letzte 24 Stunden",
-            chartDaysAria: "Temperatur und Regen der letzten 31 Tage",
+            chartBaroAria: "Luftdruck letzte 24 Stunden",
+            chartSolarAria: "Sonnenstrahlung letzte 24 Stunden",
+            chartDaysAria: "Tageübersicht der letzten 31 Tage",
             sunMoonAria: "Sonne und Mond",
             recordsAria: "Rekorde",
             recScopeAria: "Rekordperiode",
@@ -242,6 +255,7 @@ const I18N = {
             kpiBaro: "Pressure",
             kpiHum: "Humidity",
             kpiRain: "Rainfall",
+            kpiRad: "Radiation",
             windAvg1: "Ø 1 min",
             windGusts: "Gusts (1 min)",
             maxToday: "Today max",
@@ -259,14 +273,25 @@ const I18N = {
             rainYearL: "Year",
             rainRateL: "Rain rate",
             rainRateMaxL: "Max. rate",
+            radMin24: "Min 24 h",
+            radMax24: "Max 24 h",
+            radAvg24: "Avg 24 h",
+            radUpd: "Updated",
+            radNote: "Background radiation",
             chartTemp: "Temperature",
             chart24h: "last 24 hours",
-            chartBaroSolar: "Pressure & Solar radiation",
+            chartBaro: "Pressure",
+            chartSolar: "Solar radiation",
             chartDays: "Daily overview",
             chartDaysSub: "Daily max / min & rain · last 31 days + today",
-            chartRad: "Radiation",
+            chartDaysSubRad: "Daily max / min dose rate · last 31 days + today",
+            ovTemp: "Temperature",
+            ovRad: "Radiation",
+            ovModeAria: "Overview mode",
+            noRadDataL: "No radiation data yet",
+            chartRad: "Beta & gamma radiation",
             chartRadSub: "Dose rate · last 24 hours",
-            chartRadAria: "Radiation: dose rate in µSv/h, last 24 hours",
+            chartRadAria: "Beta and gamma radiation: dose rate in µSv/h, last 24 hours",
             sunMoon: "Sun & Moon",
             todayL: "today",
             sunriseL: "Sunrise",
@@ -284,8 +309,9 @@ const I18N = {
             recScopeYear: "Year",
             recScopeAll: "All time",
             chartTempAria: "Temperature over the last 24 hours",
-            chartBaroSolarAria: "Pressure and solar radiation over the last 24 hours",
-            chartDaysAria: "Temperature and rain over the last 31 days",
+            chartBaroAria: "Pressure over the last 24 hours",
+            chartSolarAria: "Solar radiation over the last 24 hours",
+            chartDaysAria: "Daily overview of the last 31 days",
             sunMoonAria: "Sun and Moon",
             recordsAria: "Records",
             recScopeAria: "Record period",
@@ -604,8 +630,10 @@ const state = {
     data: null,          // { current, hour, daily, extra }
     lastModified: null,
     charts: {},
-    rad: null,           // { pts: [{tm, label, v}] } – Strahlung (µSv/h)
-    radChart: null,      // Chart.js-Instanz der Strahlungskarte
+    rad: null,           // { pts: [{tm, label, v}] } – 24-h-Dosisrate (µSv/h)
+    radChart: null,      // Chart.js-Instanz der 24-h-Strahlungskarte
+    rad31: null,         // { rows: { "JJJJ-MM-TT": [max, min] } } – 31-Tage-Übersicht
+    ovMode: "temp",      // Tagesübersichts-Modus: "temp" | "rad"
     ok: false
 };
 
@@ -1032,36 +1060,21 @@ function renderCharts(d, now) {
         ["--c-temp", `${t("legendCurrentL")} ${fmtTemp(d.current.temp)}`]
     ]);
 
-    /* 24 h Luftdruck + Sonnenstrahlung */
+    /* 24 h Luftdruck */
     state.charts.baro24 = new Chart($("chart-baro24"), {
         type: "line",
         data: {
             labels: labels24,
-            datasets: [
-                {
-                    label: t("dsBaroL"),
-                    data: d.extra.baro24,
-                    borderColor: cssVar("--c-baro"),
-                    backgroundColor: cssVar("--c-baro"),
-                    yAxisID: "y",
-                    tension: 0.35,
-                    borderWidth: 2,
-                    pointRadius: 0,
-                    pointHoverRadius: 4
-                },
-                {
-                    label: t("dsSolarL"),
-                    data: d.extra.solar24,
-                    borderColor: cssVar("--c-solar"),
-                    backgroundColor: cssVar("--c-solar") + "33",
-                    yAxisID: "y2",
-                    fill: true,
-                    tension: 0.35,
-                    borderWidth: 1.6,
-                    pointRadius: 0,
-                    pointHoverRadius: 4
-                }
-            ]
+            datasets: [{
+                label: t("dsBaroL"),
+                data: d.extra.baro24,
+                borderColor: cssVar("--c-baro"),
+                backgroundColor: cssVar("--c-baro"),
+                tension: 0.35,
+                borderWidth: 2,
+                pointRadius: 0,
+                pointHoverRadius: 4
+            }]
         },
         options: {
             responsive: true,
@@ -1069,37 +1082,76 @@ function renderCharts(d, now) {
             interaction: { mode: "index", intersect: false },
             plugins: {
                 legend: { display: false },
-                tooltip: {
-                    ...tooltipOpts(""),
-                    callbacks: {
-                        label: ctx => ctx.datasetIndex === 0
-                            ? ` ${t("tipBaroL")}: ${fmtNum(ctx.parsed.y, 1)} hPa`
-                            : ` ${t("tipSolarL")}: ${fmtNum(ctx.parsed.y, 0)} W/m²`
-                    }
-                }
+                tooltip: Object.assign(tooltipOpts("hPa"), {
+                    callbacks: { label: ctx => ` ${t("tipBaroL")}: ${fmtNum(ctx.parsed.y, 1)} hPa` }
+                })
             },
             scales: baseScales({
                 y: {
-                    title: { display: false },
-                    ticks: { callback: v => v + "" },
                     suggestedMin: Math.min(...d.extra.baro24.filter(v => v != null)) - 3
-                },
-                y2: {
-                    position: "right",
-                    grid: { drawOnChartArea: false },
-                    ticks: { color: cssVar("--text-faint"), font: { size: 10.5 } },
-                    border: { display: false },
-                    beginAtZero: true
                 }
             })
         }
     });
     setLegend("legend-baro", [
-        ["--c-baro", `${fmtNum(d.current.baro, 1)} hPa`],
+        ["--c-baro", `${fmtNum(d.current.baro, 1)} hPa`]
+    ]);
+
+    /* 24 h Sonnenstrahlung */
+    state.charts.solar24 = new Chart($("chart-solar24"), {
+        type: "line",
+        data: {
+            labels: labels24,
+            datasets: [{
+                label: t("dsSolarL"),
+                data: d.extra.solar24,
+                borderColor: cssVar("--c-solar"),
+                backgroundColor: ctx => {
+                    const { chart } = ctx;
+                    const { ctx: c2, chartArea } = chart;
+                    if (!chartArea) return "transparent";
+                    const g = c2.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                    g.addColorStop(0, cssVar("--c-solar") + "44");
+                    g.addColorStop(1, cssVar("--c-solar") + "00");
+                    return g;
+                },
+                fill: true,
+                tension: 0.35,
+                borderWidth: 1.8,
+                pointRadius: 0,
+                pointHoverRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+                legend: { display: false },
+                tooltip: Object.assign(tooltipOpts("W/m²"), {
+                    callbacks: { label: ctx => ` ${t("tipSolarL")}: ${fmtNum(ctx.parsed.y, 0)} W/m²` }
+                })
+            },
+            scales: baseScales({ y: { beginAtZero: true } })
+        }
+    });
+    setLegend("legend-solar", [
         ["--c-solar", `${fmtNum(d.current.solar, 0)} W/m²`]
     ]);
 
-    /* 30 Tage + heute */
+    /* Tageübersicht: abhängig vom Modus (temp/rad) */
+    renderOverview(state.data, now);
+}
+
+function renderOverview(d, now) {
+    if (state.ovMode === "rad") {
+        renderRad31Chart(now);
+        return;
+    }
+    renderDaysChart(d, now);
+}
+
+function renderDaysChart(d, now) {
     const labels32 = dayLabels32(now);
     const tempHigh = d.daily.tempHigh.concat([d.current.tempDayHigh]);
     const tempLow = d.daily.tempLow.concat([d.current.tempDayLow]);
@@ -1221,13 +1273,23 @@ function parseRad(text, now) {
 async function loadRad() {
     const url = STATION.files && STATION.files.rad;
     const card = $("rad-card");
-    if (!url) { card.hidden = true; return; }
+    const kpi = $("kpi-rad");
+    const clear = () => { card.hidden = true; kpi.hidden = true; state.rad = null; };
+    if (!url) { clear(); return; }
     let r;
-    try { r = await fetchText(url); } catch (e) { card.hidden = true; return; }
+    try { r = await fetchText(url); } catch (e) { clear(); return; }
     const pts = parseRad(r.text, new Date());
-    if (!pts.length) { card.hidden = true; return; }
+    if (!pts.length) { clear(); return; }
     card.hidden = false;
+    kpi.hidden = false;
     state.rad = { pts, lastModified: r.lastModified };
+    // KPI-Dashlet: aktueller Wert + 24-h-Spanne
+    const vals = pts.map(p => p.v);
+    $("rad-now").textContent = fmtNum(vals[vals.length - 1], 3);
+    $("rad-min24").textContent = fmtNum(Math.min(...vals), 3);
+    $("rad-max24").textContent = fmtNum(Math.max(...vals), 3);
+    $("rad-avg24").textContent = fmtNum(vals.reduce((a, b) => a + b, 0) / vals.length, 3);
+    $("rad-upd").textContent = FMT.hm.format(new Date(pts[pts.length - 1].tm));
     renderRadChart();
 }
 
@@ -1286,9 +1348,156 @@ function renderRadChart() {
             scales: baseScales({ y: { suggestedMin: lo - pad, suggestedMax: hi + pad } })
         }
     });
+    // Legende wie bei Sonnenstrahlung: Punkt + aktueller Wert (ohne „aktuell")
     setLegend("legend-rad", [
-        ["--c-rad", `${t("legendCurrentL")} ${fmtNum(vals[vals.length - 1], 3)} µSv/h`]
+        ["--c-rad", `${fmtNum(vals[vals.length - 1], 3)} µSv/h`]
     ]);
+}
+
+/* ------------------------------------------------------------
+   Tagesübersicht, Modus „Strahlung": 31 Tage Dosisrate
+   (radmon31.txt: eine Zeile pro Tag „JJJJ-MM-TT,max,min")
+   ------------------------------------------------------------ */
+const RAD31_ROW = /^(\d{4}-\d{2}-\d{2}),(\d+(?:\.\d+)?),(\d+(?:\.\d+)?)$/;
+
+async function loadRad31() {
+    const url = STATION.files && STATION.files.rad31;
+    if (!url) { state.rad31 = null; syncRad31View(); return; }
+    let rows;
+    try {
+        const r = await fetchText(url);
+        rows = {};
+        for (const raw of r.text.split(/\r?\n/)) {
+            const m = RAD31_ROW.exec(raw.trim());
+            if (!m) continue;
+            const mx = parseFloat(m[2]), mn = parseFloat(m[3]);
+            if (!(mx >= 0 && mx <= 100 && mn >= 0 && mn <= mx)) continue;
+            rows[m[1]] = [mx, mn];
+        }
+        if (!Object.keys(rows).length) rows = null;
+    } catch (e) { rows = null; }
+    state.rad31 = rows ? { rows } : null;
+    syncRad31View();
+}
+
+// Datumsschlüssel (lokal) passend zu dayLabels32(): 32 Einträge, heute last
+function dayKeys32(now) {
+    const out = [];
+    for (let i = 31; i >= 0; i--) {
+        const d = new Date(now.getTime() - i * 86400e3);
+        out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}` +
+                 `-${String(d.getDate()).padStart(2, "0")}`);
+    }
+    return out;
+}
+
+function renderRad31Chart(now) {
+    if (state.charts.daysRad) {
+        state.charts.daysRad.destroy();
+        delete state.charts.daysRad;
+    }
+    const cv = $("chart-days-rad");
+    const empty = $("days-rad-empty");
+    const hasData = state.rad31 && state.rad31.rows;
+    empty.hidden = !!hasData;
+    cv.hidden = !hasData;
+    if (!hasData) { $("legend-days").innerHTML = ""; return; }
+
+    const keys = dayKeys32(now);
+    const labels = dayLabels32(now);
+    const max = [], min = [];
+    for (const k of keys) {
+        const row = state.rad31.rows[k];
+        max.push(row ? row[0] : null);
+        min.push(row ? row[1] : null);
+    }
+    const lo = Math.min(...min.filter(v => v != null));
+    state.charts.daysRad = new Chart(cv, {
+        data: {
+            labels,
+            datasets: [
+                {
+                    type: "line",
+                    label: t("dsDayMaxL"),
+                    data: max,
+                    borderColor: cssVar("--c-rad"),
+                    backgroundColor: cssVar("--c-rad"),
+                    tension: 0.3,
+                    borderWidth: 2,
+                    pointRadius: 1.6,
+                    pointHoverRadius: 4,
+                    spanGaps: true,
+                    yAxisID: "y",
+                    order: 1
+                },
+                {
+                    type: "line",
+                    label: t("dsDayMinL"),
+                    data: min,
+                    borderColor: cssVar("--c-rad-soft"),
+                    backgroundColor: cssVar("--c-rad-soft"),
+                    tension: 0.3,
+                    borderWidth: 2,
+                    pointRadius: 1.6,
+                    pointHoverRadius: 4,
+                    spanGaps: true,
+                    yAxisID: "y",
+                    order: 2
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    ...tooltipOpts("µSv/h"),
+                    callbacks: {
+                        title: items => {
+                            const i = items[0].dataIndex;
+                            return i === 31 ? items[0].label + " " + t("todayParenL") : items[0].label;
+                        },
+                        label: ctx => ` ${ctx.dataset.label}: ${fmtNum(ctx.parsed.y, 3)} µSv/h`
+                    }
+                }
+            },
+            scales: baseScales({
+                y: { suggestedMin: lo - 0.005 }
+            })
+        }
+    });
+    setLegend("legend-days", [
+        ["--c-rad", t("dsDayMaxL")],
+        ["--c-rad-soft", t("dsDayMinL")]
+    ]);
+}
+
+function applyOverviewMode() {
+    const isRad = state.ovMode === "rad";
+    document.querySelectorAll(".seg-btn[data-ov]").forEach(b =>
+        b.classList.toggle("active", b.dataset.ov === state.ovMode));
+    const sub = $("chart-days-sub");
+    sub.dataset.i18n = isRad ? "chartDaysSubRad" : "chartDaysSub";
+    sub.textContent = t(isRad ? "chartDaysSubRad" : "chartDaysSub");
+    $("chart-days").hidden = isRad;
+    if (state.charts.days) { state.charts.days.destroy(); delete state.charts.days; }
+    if (isRad) {
+        renderRad31Chart(new Date());
+    } else {
+        $("chart-days-rad").hidden = true;
+        $("days-rad-empty").hidden = true;
+        if (state.charts.daysRad) { state.charts.daysRad.destroy(); delete state.charts.daysRad; }
+        if (state.data) renderDaysChart(state.data, new Date());
+    }
+}
+
+/* Strahlungsansicht in der Tagesübersicht aktuell halten
+   (nach Datenwechsel bzw. beim Umschalten). */
+function syncRad31View() {
+    if (state.ovMode !== "rad") return;
+    applyOverviewMode();
 }
 
 /* ------------------------------------------------------------
@@ -1796,12 +2005,21 @@ async function init() {
         });
     });
 
-    document.querySelectorAll(".seg-btn").forEach(btn => {
+    document.querySelectorAll(".seg-btn[data-rec]").forEach(btn => {
         btn.addEventListener("click", () => {
-            document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".seg-btn[data-rec]").forEach(b => b.classList.remove("active"));
             btn.classList.add("active");
             currentRecordScope = btn.dataset.rec;
             renderRecords();
+        });
+    });
+
+    // Tagesübersicht: Modus Temperatur | Strahlung
+    document.querySelectorAll(".seg-btn[data-ov]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            if (btn.dataset.ov === state.ovMode) return;
+            state.ovMode = btn.dataset.ov;
+            applyOverviewMode();
         });
     });
 
@@ -1814,7 +2032,7 @@ async function init() {
     });
 
     document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) { refresh(); loadRad(); }
+        if (!document.hidden) { refresh(); loadRad(); loadRad31(); }
     });
 
     // Sparkline: beim Überfahren Uhrzeit + Temperatur anzeigen
@@ -1841,7 +2059,8 @@ async function init() {
 
     refresh();
     loadRad();
-    setInterval(() => { refresh(); loadRad(); }, STATION.refreshMs);
+    loadRad31();
+    setInterval(() => { refresh(); loadRad(); loadRad31(); }, STATION.refreshMs);
 }
 
 document.addEventListener("DOMContentLoaded", init);

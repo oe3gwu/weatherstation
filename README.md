@@ -55,8 +55,8 @@ Stationsdaten und Beschriftungen sind über **`config.yaml`** konfigurierbar.
 - **Voll konfigurierbar über `config.yaml`**: Stationsname, Subtitle-Ortzeile, `<title>`, Meta-Description, Koordinaten, Höhe, QTH-Grid, Callsign, APRS-Link, Zeitzone, Standard-Sprache/-Theme, Polling-Intervall und Dateinamen. Details in [Konfiguration](#konfiguration-configyaml).
 - **Aktuelle Bedingungen** im Hero-Bereich: Temperatur, Wetterzustand, H/L-Tagestempel, gefühlt, Taupunkt, dazu vier Stat-Blöcke (Wind, Luftdruck, Luftfeuchte, Sonnenstrahlung).
 - **60-Minuten-Sparkline** (1-Minuten-Werte) mit Hover-Tooltip, der **pixelidentisch zu den Chart.js-Tooltips** gestylt ist (Titel = Uhrzeit, Body = Temperatur, gleicher Hintergrund/Radius/Abstand, am Canvasrand geklemmt).
-- **KPI-Karten**: Wind (mit Kompass und Pfeil, der *aus* Windrichtung zeigt, Beaufort), Luftdruck (Tendenz, Δ 60 Min, Tagemin/Max, Abweichung von 1013,25 hPa), Luftfeuchte (Taupunkt, gefühlt, Nebel-/Sättigungshinweis), Niederschlag (Tag/Monat/Jahr, Rate, Max. Rate).
-- **Chart.js-Diagramme**: Temperatur 24 h, Luftdruck & Sonnenstrahlung 24 h (doppelte Achse), Tagesübersicht 31 Tage + heute (Tagesmax/-min als Linien, Regen als Balken, letzter Punkt = heute mit Live-Werten ergänzt).
+- **KPI-Karten**: Wind (mit Kompass und Pfeil, der *aus* Windrichtung zeigt, Beaufort), Luftdruck (Tendenz, Δ 60 Min, Tagemin/Max, Abweichung von 1013,25 hPa), Luftfeuchte (Taupunkt, gefühlt, Nebel-/Sättigungshinweis), Niederschlag (Tag/Monat/Jahr, Rate, Max. Rate), Strahlung (aktueller Wert, 24-h-Min/Max/Ø/Stand – erscheint nur bei verfügbaren Daten). Die Reihe umbrechen: weit 3+2, mittel 2+2+1, schmal einspaltig.
+- **Chart.js-Diagramme**: vier einzelne 24-h-Charts (Temperatur, Luftdruck, Beta- & Gammastrahlung, Sonnenstrahlung) plus Tagesübersicht 31 Tage + heute – als Temperatur-Ansicht (Tagesmax/-min als Linien, Regen als Balken, letzter Punkt = heute mit Live-Werten ergänzt) oder per Umschalter als **Strahlungs-Ansicht** (31-tägige Dosisrate, Tagesmax/-min als Linien).
 - **Sonne & Mond**: 3D-Hemisphäre (Sonnenstandsbild) mit echtem Sonnen- und Mondverlauf aus Azimut/Höhe (Höhenkreise 30°/60°, Positionspunkt an der zurückgelegt/verbleibend-Grenze), Auf-/Untergang, Tages- und Nachtlänge, Sonnen- und Mondhöhe; nach dem Untergang jeweils der nächste Lauf als gestrichelte Prediction; Mondphase mit korrekter Terminator-Geometrie (SVG), Beleuchtungsgrad, Mondauf-/untergang – berechnet über die in `config.yaml` hinterlegten Koordinaten.
 - **Strahlung** (DE) / **Radiation** (EN): Dosisrate in µSv/h, 24-h-Chart im Temperatur-Stil mit Farbverlauf (Lime – bewusst nicht klassisches Wx-Farbschema); eigenes Datenfile (`data.files.rad`), ein Eintrag pro 10 Minuten, Karte erscheint nur bei verfügbaren Daten.
 - **Rekorde** (Monat/Jahr/Gesamt): 14 Kategorien inkl. Datum, bei Böen und Ø-Wind mit Windrichtung.
@@ -95,6 +95,8 @@ keine Abhängigkeit.
 | `ui.defaultTheme` | Fallback-Theme (`dark`\|`light`); `?theme=` und Browser-Speicher gehen vor |
 | `ui.refreshSec` | Polling-Intervall in Sekunden (min. 10) |
 | `data.files.cr/crh/crd/cre` | Dateinamen der vier WDL-Dateien |
+| `data.files.rad` | Strahlung (µSv/h), 1 Zeile pro 10 min: `JJJJ-MM-TT HH:MM:SS,Wert` – leer lassen = 24-h-Karte & KPI-Dashlet aus |
+| `data.files.rad31` | 31-Tage-Übersicht Dosisrate, 1 Zeile pro Tag: `JJJJ-MM-TT,Max,Min` – leer lassen = Übersichts-Modus „Strahlung“ ohne Daten |
 
 Leere Segmente im Subtitle werden weggelassen; leere Koordinaten lassen auch
 die Footer-Zeile samt Trenner verschwinden.
@@ -273,9 +275,18 @@ Wichtige Format-Regeln, die der Parser (`js/app.js`) handhabt:
 
 ## Strahlung
 
-Dosisrate in µSv/h als 24-h-Chart im Temperatur-Stil (gleiche Tooltip-/Legende-Konventionen), aber mit eigenem Farbkonzept: Lime-Verlauf – horizontal auf der Linie (ältere Messwerte gedämpft, jüngste volle Farbe) und vertikal als Flächen-Fade. Bewusst außerhalb der klassischen Wx-Farbskala, da Strahlung kein klassisches Wetterphänomen ist.
+Dosisrate in µSv/h – bewusst mit eigenem Farbkonzept (Lime), da Strahlung kein klassisches Wetterphänomen ist und sich deutlich von der goldenen Sonnenstrahlung abheben soll. Drei Elemente:
 
-Die Daten kommen aus einem separaten File (`data.files.rad` in `config.yaml`, in dieser Installation `radmon.txt`): eine Zeile pro 10 Minuten im Format `JJJJ-MM-TT HH:MM:SS,Wert` (Europe/Vienna). Das File wird serverseitig per Cron von einem separaten Skript befüllt (Zählrate CPM eines Rad-Monitoring-Netzwerks, umgerechnet in µSv/h) und liegt außerhalb des WDL-Update-Zyklus. Die Karte wird erst gezeigt, sobald gültige Daten lesbar sind; fehlt das File oder ist es leer, bleibt sie unsichtbar – ohne Fehlermeldung.
+- **24-h-Chart „Beta- & Gammastrahlung“** (EN „Beta & gamma radiation“): Dosisrate im Temperatur-Stil (gleiche Tooltip-/Legende-Konventionen, Legende = aktueller Wert mit Farb-Punkt), Lime-Verlauf horizontal auf der Linie (ältere Messwerte gedämpft, jüngste volle Farbe) und vertikal als Flächen-Fade. Position: Chart-Reihe, direkt unter der Temperatur-Karte.
+- **KPI-Dashlet „Strahlung“** (5. KPI-Karte): aktueller Wert groß, dazu Min/Max/Ø und Stand (Zeitstempel des letzten Eintrags) über 24 h, Fußzeile „Hintergrundstrahlung“.
+- **Tagesübersicht, Modus „Strahlung“**: der Übersichts-Karte liegt rechts ein Segment-Umschalter **Temperatur | Strahlung** bei. „Strahlung“ zeigt die 31-tägige Dosisrate als Tagesmax/-min-Linien (Lime bzw. gedämpftes Lime), auf derselben 32-Punkte-Achse wie die Temperatur-Ansicht (31 Tage + heute). Ohne Daten erscheint der Hinweis „Noch keine Strahlungsdaten“.
+
+Die Daten kommen aus zwei separaten Files (in dieser Installation `radmon.txt` bzw. `radmon31.txt`):
+
+- `data.files.rad`: eine Zeile pro 10 Minuten, `JJJJ-MM-TT HH:MM:SS,Wert` (Europe/Vienna, µSv/h mit 3 Dezimalstellen).
+- `data.files.rad31`: eine Zeile pro Tag, `JJJJ-MM-TT,Max,Min` (Tagesmax/-min in µSv/h, 31 Tage + heute).
+
+Beide Files werden serverseitig per Cron von einem separaten Skript befüllt (Zählrate CPM einer Rad-Monitoring-Station, J305-GM-Röhre, umgerechnet in µSv/h) und liegen außerhalb des WDL-Update-Zyklus. Alle drei Elemente erscheinen erst, sobald gültige Daten lesbar sind; fehlen die Files oder sind sie leer, bleiben sie unsichtbar bzw. der Hinweis steht – ohne Fehlermeldung.
 
 ## Beaufort-Skala
 
@@ -381,14 +392,17 @@ cd test && node test.js     # → "==== 115 ok, 0 FAIL ===="
 
 ### Browser-Tests (CDP, headless Chrome)
 
-Die Entwicklung wurde zusätzlich mit Chrome-DevTools-Protokoll-Skripten verifiziert
-(19 Checks der Sonnen-/Mond-Kuppel in Mittag-/Morgen-/Nachts-State, 11 Hover-Checks
-der Sparkline, 58 i18n/Config-Checks auf der Live-Seite: Sprachwechsel
-per Klick und URL, Subtitle aus der Config, Zahlenformate, Chart-Labels/Tooltips,
-APRS-Link, Screenshot-Abgleiche in Dark). Diese Skripte sind entwicklungszugehörig
-und nicht Teil der Auslieferung; bei Änderungen an `drawSparkline()`, `applyLang()`
-oder `renderBrand()` empfiehlt sich ein kurzer manueller Blick auf Hover- und
-Sprachwechsel in Dark und Light.
+Die Entwicklung wurde zusätzlich mit Chrome-DevTools-Protokoll-Skripten verifiziert:
+19 Checks der Sonnen-/Mond-Kuppel in Mittag-/Morgen-/Nachts-State, 11 Hover-Checks
+der Sparkline, 60 i18n/Config-Checks auf der Live-Seite (Sprachwechsel per Klick und
+URL, Subtitle aus der Config, Zahlenformate, Chart-Labels/Tooltips, APRS-Link,
+Screenshot-Abgleiche in Dark), 14 Checks der Strahlungskarte (Sichtbarkeit,
+Titel DE/EN, Legende, Lime-Canvas, Theme-Farben) und 34 Checks des Chart-Umbaus
+(KPI-Reihe 3+2/2+2+1/1-Spalte, 4 Charts mit Titel/Legende/Position, Tagesübersicht
+Temperatur-|Strahlungs-Modus inkl. Empty-State, Mobile-Layout). Diese Skripte sind
+entwicklungszugehörig und nicht Teil der Auslieferung; bei Änderungen an
+`drawSparkline()`, `applyLang()`, `renderBrand()` oder den Chart-Renderern empfiehlt
+sich ein kurzer manueller Blick auf Hover-, Sprach- und Moduswechsel in Dark und Light.
 
 ## Lizenzen & Danksagungen
 
@@ -418,3 +432,4 @@ Dieses Dashboard wurde 2026 **KI-gestützt entwickelt** (Large Language Model): 
 | 2026-12-04 | Footer-Hinweis + README: KI-gestützte Entwicklung (SCCH LLM2go, Modell `Qwen/Qwen3.8-27B-FP8`, scch.at) |
 | 2026-12-05 | Umbenennung „UV & Strahlung“ → „Sonnenstrahlung“ (Hero-Stat; DE/EN „Solar radiation“) – Begriff „Strahlung“ für zukünftige Radionsensorik (Geigerzähler) freigehalten; Chart/Legende/Tooltip/Rekord sagen „Luftdruck & Sonnenstrahlung“ bzw. „Sonnenstrahlung“ |
 | 2026-12-05 | Neue „Strahlung“/„Radiation“-Karte: 24-h-Dosisrate (µSv/h) mit Lime-Verlaufs-Chart, eigenes Datenfile (`data.files.rad`, 1 Eintrag/10 min, extern per Cron), Karte nur bei verfügbaren Daten sichtbar |
+| 2026-12-05 | Chart-Umbau: vier einzelne 24-h-Charts (Temperatur, Luftdruck, Beta- & Gammastrahlung, Sonnenstrahlung); 5. KPI-Dashlet „Strahlung“ mit KPI-Reihen-Umbau (3+2 / 2+2+1 / 1 Spalte); Tagesübersicht mit Umschalter Temperatur \| Strahlung (31-tägige Dosisrate, Tagesmax/-min aus `data.files.rad31`, Empty-State ohne Daten); 24-h-Legende ohne „aktuell“-Präfix |

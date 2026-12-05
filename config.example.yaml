@@ -67,3 +67,4 @@ data:
     crd: "clientrawdaily.txt"  # letzte 31 Tage
     cre: "clientrawextra.txt"  # 24-h-Serien, Rekorde, Version
     rad: "radmon.txt"          # Strahlung (µSv/h), 1 Zeile pro 10 min: "YYYY-MM-DD HH:MM:SS,Wert" – leer lassen = Karte aus
+    rad31: "radmon31.txt"      # 31-Tage-Übersicht Dosisrate: 1 Zeile pro Tag "JJJJ-MM-TT,Max,Min" – leer lassen = Modus aus

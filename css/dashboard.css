@@ -20,6 +20,7 @@
   --c-moon: #a9bad9;
   --c-uv: #c77dff;
   --c-rad: #a3e635;
+  --c-rad-soft: #65a30d;
   --c-good: #4ade80;
   --c-bad: #f87171;
 
@@ -51,6 +52,7 @@ html[data-theme="light"] {
   --bg: #eef2f7;
   --c-moon: #5b6b8f;
   --c-rad: #65a30d;
+  --c-rad-soft: #a3e635;
   --bg-gradient: radial-gradient(1200px 500px at 80% -10%, rgba(76, 201, 240, 0.14), transparent 60%),
                  radial-gradient(900px 420px at 0% 0%, rgba(179, 136, 255, 0.1), transparent 55%);
   --card: #ffffff;
@@ -369,7 +371,16 @@ html[data-theme="light"] .icon-moon { display: none; }
 .spark-tip .tip-body { display: block; font-variant-numeric: tabular-nums; }
 
 /* ---------- KPI cards ---------- */
-.kpi { grid-column: span 1; display: flex; flex-direction: column; gap: 10px; }
+/* KPI-Reihe als eigenes Sub-Grid: 5 Karten = 3+2 (weit), 2+2+1 (mittel),
+   1 (schmal). Neue Karten wachsen in die Reihe hinein. */
+.kpi-row {
+  grid-column: span 4;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--gap);
+}
+.kpi-row .kpi { grid-column: span 2; }
+.kpi { display: flex; flex-direction: column; gap: 10px; }
 
 .kpi-head { display: flex; align-items: center; gap: 9px; }
 .kpi-title { font-size: 12.5px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-muted); }
@@ -380,6 +391,7 @@ html[data-theme="light"] .icon-moon { display: none; }
 .kpi-baro  .kpi-icon { color: var(--c-baro);  background: rgba(179, 136, 255, 0.12); }
 .kpi-hum   .kpi-icon { color: var(--c-hum);   background: rgba(45, 212, 191, 0.12); }
 .kpi-rain  .kpi-icon { color: var(--c-rain);  background: rgba(90, 169, 255, 0.12); }
+.kpi-rad   .kpi-icon { color: var(--c-rad);   background: rgba(163, 230, 53, 0.12); }
 
 .kpi-big {
   display: flex;
@@ -492,6 +504,18 @@ html[data-theme="light"] .icon-moon { display: none; }
 
 .chart-box { position: relative; height: 240px; }
 .chart-box-tall { height: 300px; }
+.chart-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-faint);
+  font-size: 13px;
+  letter-spacing: 0.3px;
+}
+/* display:flex würde das hidden-Attribut (display:none) überschreiben */
+.chart-empty[hidden] { display: none; }
 
 /* ---------- Sonne & Mond ---------- */
 .sun-card { grid-column: span 4; }
@@ -699,7 +723,8 @@ html[data-theme="light"] .icon-moon { display: none; }
 @media (max-width: 1080px) {
   .hero { grid-template-columns: 1fr; }
   .hero-stats { grid-template-columns: repeat(2, 1fr); }
-  .kpi { grid-column: span 2; }
+  .kpi-row { grid-template-columns: repeat(4, 1fr); }
+  .kpi-row .kpi { grid-column: span 2; }
   .chart-card { grid-column: span 4; }
   .sun-card { grid-column: span 4; }
   .records-grid { grid-template-columns: repeat(2, 1fr); }
@@ -715,7 +740,9 @@ html[data-theme="light"] .icon-moon { display: none; }
 
 @media (max-width: 640px) {
   .grid { grid-template-columns: 1fr; }
-  .hero, .kpi, .chart-card, .sun-card, .records-card { grid-column: span 1; }
+  .hero, .chart-card, .sun-card, .records-card { grid-column: span 1; }
+  .kpi-row { grid-template-columns: 1fr; }
+  .kpi-row .kpi { grid-column: span 1; }
   .hero { padding: 16px; }
   .temp-big { font-size: 52px; }
   .hero-icon { width: 70px; height: 70px; }
