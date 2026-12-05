@@ -97,7 +97,7 @@ const I18N = {
             statWindSub: "aktuell / Ø 1 Min",
             statBaro: "Luftdruck",
             statHum: "Luftfeuchte",
-            statUv: "UV & Sonnenstrahlung",
+            statUv: "Sonnenstrahlung",
             sparkTitle: "Temperatur · letzte 60 Minuten",
             kpiWind: "Wind",
             kpiBaro: "Luftdruck",
@@ -232,7 +232,7 @@ const I18N = {
             statWindSub: "current / Ø 1 min",
             statBaro: "Pressure",
             statHum: "Humidity",
-            statUv: "UV & Solar radiation",
+            statUv: "Solar radiation",
             sparkTitle: "Temperature · last 60 minutes",
             kpiWind: "Wind",
             kpiBaro: "Pressure",
@@ -739,7 +739,7 @@ function renderHero(d, now) {
     $("stat-hum-detail").textContent =
         `${t("todayL")} ${fmtNum(c.humidityDayLow, 0)}–${fmtNum(c.humidityDayHigh, 0)} % · ${t("dewShortL")} ${fmtTemp(c.dew)}`;
 
-    // Stat: UV & Sonnenstrahlung
+    // Stat: Sonnenstrahlung (UV-Index + W/m²)
     $("stat-uv").textContent = `UV ${fmtNum(c.uv, 1)} (${uvCategory(c.uv)})`;
     $("stat-uv-detail").textContent =
         `${fmtNum(c.solar, 0)} W/m² · ${fmtNum(d.extra.sunHoursToday, 0)} ${t("hSunL")}`;

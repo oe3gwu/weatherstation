@@ -287,8 +287,8 @@ html[data-theme="light"] .icon-moon { display: none; }
 
 .hero-stats {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1.2fr;
-  gap: 8px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
   align-content: stretch;
 }
 
@@ -310,10 +310,7 @@ html[data-theme="light"] .icon-moon { display: none; }
   text-transform: uppercase;
   letter-spacing: 0.6px;
   color: var(--text-faint);
-  /* Umlaub erlaubt: „UV & SONNENSTRAHLUNG“ bricht in schmalen
-     Viewports (1081–1150 px) auf zwei Zeilen statt zu überlaufen */
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .stat-sub { text-transform: none; letter-spacing: 0; font-weight: 400; }
 

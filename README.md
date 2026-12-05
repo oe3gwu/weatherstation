@@ -52,7 +52,7 @@ Stationsdaten und Beschriftungen sind über **`config.yaml`** konfigurierbar.
 
 - **Live-Daten** direkt aus den WeatherDisplay-Dateien (`clientraw*.txt`) via `fetch()` + `Last-Modified`-Vergleich – der Abfragetakt ist konfigurierbar (`ui.refreshSec`).
 - **Voll konfigurierbar über `config.yaml`**: Stationsname, Subtitle-Ortzeile, `<title>`, Meta-Description, Koordinaten, Höhe, QTH-Grid, Callsign, APRS-Link, Zeitzone, Standard-Sprache/-Theme, Polling-Intervall und Dateinamen. Details in [Konfiguration](#konfiguration-configyaml).
-- **Aktuelle Bedingungen** im Hero-Bereich: Temperatur, Wetterzustand, H/L-Tagestempel, gefühlt, Taupunkt, dazu vier Stat-Blöcke (Wind, Luftdruck, Luftfeuchte, UV & Sonnenstrahlung).
+- **Aktuelle Bedingungen** im Hero-Bereich: Temperatur, Wetterzustand, H/L-Tagestempel, gefühlt, Taupunkt, dazu vier Stat-Blöcke (Wind, Luftdruck, Luftfeuchte, Sonnenstrahlung).
 - **60-Minuten-Sparkline** (1-Minuten-Werte) mit Hover-Tooltip, der **pixelidentisch zu den Chart.js-Tooltips** gestylt ist (Titel = Uhrzeit, Body = Temperatur, gleicher Hintergrund/Radius/Abstand, am Canvasrand geklemmt).
 - **KPI-Karten**: Wind (mit Kompass und Pfeil, der *aus* Windrichtung zeigt, Beaufort), Luftdruck (Tendenz, Δ 60 Min, Tagemin/Max, Abweichung von 1013,25 hPa), Luftfeuchte (Taupunkt, gefühlt, Nebel-/Sättigungshinweis), Niederschlag (Tag/Monat/Jahr, Rate, Max. Rate).
 - **Chart.js-Diagramme**: Temperatur 24 h, Luftdruck & Sonnenstrahlung 24 h (doppelte Achse), Tagesübersicht 31 Tage + heute (Tagesmax/-min als Linien, Regen als Balken, letzter Punkt = heute mit Live-Werten ergänzt).
@@ -408,4 +408,4 @@ Dieses Dashboard wurde 2026 **KI-gestützt entwickelt** (Large Language Model): 
 | 2026-12-04 | Pfad-Konvention Sonne/Mond: solid = zurückgelegt (Aufgang → jetzt), gestrichelt = verbleibend + nächster Lauf nach dem Untergang (Prediction), Positionspunkt an der Grenze |
 | 2026-12-04 | Sonne-&-Mond-Karte neu angeordnet: Panels „Sonne“/„Mond“ mit 2-Spalten-Raster; Nachtlänge und Mondhöhe (wie Sonnenhöhe) als neue Felder, Höhen als Vollbreiten-Kacheln |
 | 2026-12-04 | Footer-Hinweis + README: KI-gestützte Entwicklung (SCCH LLM2go, Modell `Qwen/Qwen3.8-27B-FP8`, scch.at) |
-| 2026-12-05 | Umbenennung „UV & Strahlung“ → „UV & Sonnenstrahlung“ (DE; EN bereits „UV & Solar“) – der Begriff „Strahlung“ bleibt für zukünftige Radionsensorik (Geigerzähler) frei |
+| 2026-12-05 | Umbenennung „UV & Strahlung“ → „Sonnenstrahlung“ (Hero-Stat; DE/EN „Solar radiation“) – Begriff „Strahlung“ für zukünftige Radionsensorik (Geigerzähler) freigehalten; Chart/Legende/Tooltip/Rekord sagen „Luftdruck & Sonnenstrahlung“ bzw. „Sonnenstrahlung“ |
