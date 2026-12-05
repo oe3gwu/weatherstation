@@ -98,9 +98,9 @@ const I18N = {
             kpiBaro: "Luftdruck",
             kpiHum: "Luftfeuchte",
             kpiRain: "Niederschlag",
-            kpiRad: "Strahlung",
-            kpiUv: "UV-Index",
-            kpiUvAria: "UV-Index: aktueller Wert, Kategorie, Sonnenstrahlung und Sonnenstunden",
+            kpiRad: "Beta- & Gammastrahlung",
+            kpiUv: "Sonnenstrahlung",
+            kpiUvAria: "Sonnenstrahlung: aktueller UV-Index, Kategorie, W/m² und Sonnenstunden",
             windAvg1: "Ø 1 Min",
             windGusts: "Böen (1 Min)",
             maxToday: "Max heute",
@@ -233,7 +233,8 @@ const I18N = {
             recRainDayMax: "Max. Regen (Tag)", recRainHourMax: "Max. Regen (Stunde)",
             recWindAvgMax: "Max. Ø Wind", recChillMin: "Min. Windchill",
             recSolarMax: "Max. Sonnenstrahlung", recUvMax: "Max. UV-Index",
-            recDewMax: "Max. Taupunkt", recDewMin: "Min. Taupunkt"
+            recDewMax: "Max. Taupunkt", recDewMin: "Min. Taupunkt",
+            recRadMax: "Max. Strahlung", recRadMin: "Min. Strahlung"
         }
     },
     en: {
@@ -256,9 +257,9 @@ const I18N = {
             kpiBaro: "Pressure",
             kpiHum: "Humidity",
             kpiRain: "Rainfall",
-            kpiRad: "Radiation",
-            kpiUv: "UV index",
-            kpiUvAria: "UV index: current value, category, solar radiation and sunshine hours",
+            kpiRad: "Beta & gamma radiation",
+            kpiUv: "Solar radiation",
+            kpiUvAria: "Solar radiation: current UV index, category, W/m² and sunshine hours",
             windAvg1: "Ø 1 min",
             windGusts: "Gusts (1 min)",
             maxToday: "Today max",
@@ -391,7 +392,8 @@ const I18N = {
             recRainDayMax: "Max. rain (day)", recRainHourMax: "Max. rain (hour)",
             recWindAvgMax: "Max. avg. wind", recChillMin: "Min. wind chill",
             recSolarMax: "Max. solar radiation", recUvMax: "Max. UV index",
-            recDewMax: "Max. dew point", recDewMin: "Min. dew point"
+            recDewMax: "Max. dew point", recDewMin: "Min. dew point",
+            recRadMax: "Max. radiation", recRadMin: "Min. radiation"
         }
     }
 };
@@ -1368,6 +1370,7 @@ async function loadRad31() {
     } catch (e) { rows = null; }
     state.rad31 = rows ? { rows } : null;
     syncRad31View();
+    if (state.data) renderRecords();
 }
 
 // Datumsschlüssel (lokal) passend zu dayLabels32(): 32 Einträge, heute last
@@ -1730,15 +1733,35 @@ function moonTimesToday(now) {
    ------------------------------------------------------------ */
 let currentRecordScope = "all";
 
+// Strahlungs-Rekorde aus dem 31-Tage-File (radmon31.txt):
+// Maximum der Tagesmaxima bzw. Minimum der Tagesmina, mit Datum.
+// Scope-unabhängig (kein Monat/Jahr-File vorhanden) – immer angehängt.
+function radRecords() {
+    const rows = state.rad31 && state.rad31.rows;
+    if (!rows) return [];
+    let maxR = null, minR = null;
+    for (const day in rows) {
+        const [mx, mn] = rows[day];
+        const d = new Date(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10));
+        if (maxR == null || mx > maxR.value)
+            maxR = { label: "recRadMax", icon: "☢", unit: "µSv/h", value: mx, date: d, dateOnly: true, decimals: 3 };
+        if (minR == null || mn < minR.value)
+            minR = { label: "recRadMin", icon: "☢", unit: "µSv/h", value: mn, date: d, dateOnly: true, decimals: 3 };
+    }
+    return [maxR, minR].filter(Boolean);
+}
+
 function renderRecords() {
     if (!state.data) return;
     const recs = state.data.extra.records[currentRecordScope] || [];
+    recs.push(...radRecords());
     const grid = $("records-grid");
     grid.innerHTML = recs.map(r => {
         const d = r.decimals != null ? r.decimals : 1;
         const val = r.value == null ? t("noRecordL") :
             `${fmtNum(r.value, d)} ${r.unit}`.trim();
-        const date = r.date ? FMT.full.format(r.date) + (r.dir != null ? ` (${dirDeg2Compass(r.dir)})` : "") : "";
+        const date = r.date ? (r.dateOnly ? FMT.date.format(r.date) : FMT.full.format(r.date)) +
+            (r.dir != null ? ` (${dirDeg2Compass(r.dir)})` : "") : "";
         return `<div class="record ${r.value == null ? "none" : ""}">
             <span class="record-icon" aria-hidden="true">${r.icon}</span>
             <span class="record-body">

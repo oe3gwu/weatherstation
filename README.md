@@ -55,11 +55,11 @@ Stationsdaten und Beschriftungen sind über **`config.yaml`** konfigurierbar.
 - **Voll konfigurierbar über `config.yaml`**: Stationsname, Subtitle-Ortzeile, `<title>`, Meta-Description, Koordinaten, Höhe, QTH-Grid, Callsign, APRS-Link, Zeitzone, Standard-Sprache/-Theme, Polling-Intervall und Dateinamen. Details in [Konfiguration](#konfiguration-configyaml).
 - **Aktuelle Bedingungen** im Hero-Bereich: Temperatur, Wetterzustand, H/L-Tagestempel, gefühlt, Taupunkt – rechts daneben die 60-Minuten-Sparkline. Die früheren vier Stat-Blöcke (Wind, Luftdruck, Luftfeuchte, Sonnenstrahlung) wurden entfernt, da ihre Werte in den KPI-Karten redundant waren.
 - **60-Minuten-Sparkline** (1-Minuten-Werte) mit Hover-Tooltip, der **pixelidentisch zu den Chart.js-Tooltips** gestylt ist (Titel = Uhrzeit, Body = Temperatur, gleicher Hintergrund/Radius/Abstand, am Canvasrand geklemmt).
-- **KPI-Karten**: Wind (mit Kompass und Pfeil, der *aus* Windrichtung zeigt, Beaufort), Luftdruck (Tendenz, Δ 60 Min, Tagemin/Max, Abweichung von 1013,25 hPa), Luftfeuchte (Taupunkt, gefühlt, Nebel-/Sättigungshinweis), Niederschlag (Tag/Monat/Jahr, Rate, Max. Rate), Strahlung (aktueller Wert, 24-h-Min/Max/Ø/Stand – erscheint nur bei verfügbaren Daten), UV-Index (aktueller UV, Kategorie, W/m², Sonnenstunden, Monats-UV-Max, Einordnung nach UV-Stufe). Sechs Karten, die Reihe umbrechen: weit 3+3, mittel 2+2+2, schmal einspaltig.
+- **KPI-Karten**: Wind (mit Kompass und Pfeil, der *aus* Windrichtung zeigt, Beaufort), Luftdruck (Tendenz, Δ 60 Min, Tagemin/Max, Abweichung von 1013,25 hPa), Luftfeuchte (Taupunkt, gefühlt, Nebel-/Sättigungshinweis), Niederschlag (Tag/Monat/Jahr, Rate, Max. Rate), Beta- & Gammastrahlung (aktueller Wert, 24-h-Min/Max/Ø/Stand – erscheint nur bei verfügbaren Daten), Sonnenstrahlung (aktueller UV-Index, Kategorie, W/m², Sonnenstunden, Monats-UV-Max, Einordnung nach UV-Stufe). Die Kartennamen decken sich mit den 24-h-Chart-Titeln. Sechs Karten, die Reihe umbrechen: weit 3+3, mittel 2+2+2, schmal einspaltig.
 - **Chart.js-Diagramme**: vier einzelne 24-h-Charts (Temperatur, Luftdruck, Beta- & Gammastrahlung, Sonnenstrahlung) plus Tagesübersicht 31 Tage + heute – als Temperatur-Ansicht (Tagesmax/-min als Linien, Regen als Balken, letzter Punkt = heute mit Live-Werten ergänzt) oder per Umschalter als **Strahlungs-Ansicht** (31-tägige Dosisrate, Tagesmax/-min als Linien).
 - **Sonne & Mond**: 3D-Hemisphäre (Sonnenstandsbild) mit echtem Sonnen- und Mondverlauf aus Azimut/Höhe (Höhenkreise 30°/60°, Positionspunkt an der zurückgelegt/verbleibend-Grenze), Auf-/Untergang, Tages- und Nachtlänge, Sonnen- und Mondhöhe; nach dem Untergang jeweils der nächste Lauf als gestrichelte Prediction; Mondphase mit korrekter Terminator-Geometrie (SVG), Beleuchtungsgrad, Mondauf-/untergang – berechnet über die in `config.yaml` hinterlegten Koordinaten.
 - **Strahlung** (DE) / **Radiation** (EN): Dosisrate in µSv/h, 24-h-Chart im gleichen Stil wie die anderen 24-h-Charts (einheitliche Linie + vertikales Fill), in Lime – bewusst nicht klassisches Wx-Farbschema; eigenes Datenfile (`data.files.rad`), ein Eintrag pro 10 Minuten, Karte erscheint nur bei verfügbaren Daten.
-- **Rekorde** (Monat/Jahr/Gesamt): 14 Kategorien inkl. Datum, bei Böen und Ø-Wind mit Windrichtung.
+- **Rekorde** (Monat/Jahr/Gesamt): 14 WDL-Kategorien inkl. Datum (bei Böen und Ø-Wind mit Windrichtung) plus die 31-tägigen Strahlungs-Rekorde Max./Min. Dosisrate (aus `data.files.rad31`, unabhängig vom gewählten Zeitraum).
 - **Zweisprachig**: Deutsch (de-AT) und Englisch (en-GB) über Segment-Button im Header; inkl. **lokalisierter Zahlen-/Datumsformate** (`1 023,7` ↔ `1,023.7`), Kompass- und Kuppelbeschriftung (N/O/S/W ↔ N/E/S/W), Koordinaten (°O ↔ °E), „m ü. A.“ ↔ „m ASL“.
 - **Dark/Light-Theme** mit Toggle, CSS-Variablen pro Theme, Standard per Config (`ui.defaultTheme`).
 - **Vollständig self-hosted**: keine externen Requests, kein CDN, keine Schriftarten-Downloads, kein Tracking. APRS-Verweis ist ein reiner Klick-Link. Favicon ist eine Inline-Data-URI.
@@ -177,11 +177,11 @@ Wichtige Format-Regeln, die der Parser (`js/app.js`) handhabt:
 | 49 | Wetterzustand (WDL-String) | `Dry` | Hero (übersetzt) |
 | 71 | Tages-Böenmax, km/h | 8,0 | KPI (Max heute) |
 | 72 | Taupunkt, °C | −3,9 | Hero, KPI |
-| 79 | **UV-Index** | 0,0 | KPI (UV) groß |
+| 79 | **UV-Index** | 0,0 | KPI (Sonnenstrahlung) groß |
 | 112 | Heat Index, °C | – | – |
 | 113 | Tages-Windmax (Ø), km/h | 5,5 | KPI |
 | 117 | Windrichtung Ø (1 Min), ° | 16 | KPI-Sub |
-| 127 | Sonnenstrahlung, W/m² | 0 | KPI (UV) |
+| 127 | Sonnenstrahlung, W/m² | 0 | KPI (Sonnenstrahlung) |
 | 130 | Gefühlt, °C | −6,5 | Hero |
 | 131 | Tages-Luftdruckmax, hPa | 1025,1 | KPI |
 | 132 | Tages-Luftdruckmin, hPa | 1023,7 | KPI |
@@ -275,18 +275,19 @@ Wichtige Format-Regeln, die der Parser (`js/app.js`) handhabt:
 
 ## Strahlung
 
-Dosisrate in µSv/h – bewusst mit eigenem Farbkonzept (Lime), da Strahlung kein klassisches Wetterphänomen ist und sich deutlich von der goldenen Sonnenstrahlung abheben soll. Drei Elemente:
+Dosisrate in µSv/h – bewusst mit eigenem Farbkonzept (Lime), da Strahlung kein klassisches Wetterphänomen ist und sich deutlich von der goldenen Sonnenstrahlung abheben soll. Vier Elemente:
 
 - **24-h-Chart „Beta- & Gammastrahlung“** (EN „Beta & gamma radiation“): Dosisrate im gleichen Stil wie die anderen 24-h-Charts (gleiche Tooltip-/Legende-Konventionen, Legende = aktueller Wert mit Farb-Punkt), einheitliche Lime-Linie mit vertikalem Flächen-Fade. Position: Chart-Reihe, direkt unter der Temperatur-Karte.
-- **KPI-Dashlet „Strahlung“** (5. KPI-Karte): aktueller Wert groß, dazu Min/Max/Ø und Stand (Zeitstempel des letzten Eintrags) über 24 h, Fußzeile „Hintergrundstrahlung“.
+- **KPI-Dashlet „Beta- & Gammastrahlung“** (5. KPI-Karte, Titel identisch zum 24-h-Chart): aktueller Wert groß, dazu Min/Max/Ø und Stand (Zeitstempel des letzten Eintrags) über 24 h, Fußzeile „Hintergrundstrahlung“.
 - **Tagesübersicht, Modus „Strahlung“**: der Übersichts-Karte liegt rechts ein Segment-Umschalter **Temperatur | Strahlung** bei. „Strahlung“ zeigt die 31-tägige Dosisrate als Tagesmax/-min-Linien (Max in Lime, Min in Blau – gleiche Farbwahl-Logik wie die Temperatur-Ansicht), auf derselben 32-Punkte-Achse wie die Temperatur-Ansicht (31 Tage + heute). Ohne Daten erscheint der Hinweis „Noch keine Strahlungsdaten“.
+- **Rekorde „Max./Min. Strahlung“**: in der Rekord-Karte angehängt (unabhängig vom Umschalter Monat/Jahr/Gesamt) – Maximum der Tagesmaxima bzw. Minimum der Tagesmina aus `data.files.rad31`, mit Datum, ☢-Icon, 3 Dezimalstellen.
 
 Die Daten kommen aus zwei separaten Files (in dieser Installation `radmon.txt` bzw. `radmon31.txt`):
 
 - `data.files.rad`: eine Zeile pro 10 Minuten, `JJJJ-MM-TT HH:MM:SS,Wert` (Europe/Vienna, µSv/h mit 3 Dezimalstellen).
 - `data.files.rad31`: eine Zeile pro Tag, `JJJJ-MM-TT,Max,Min` (Tagesmax/-min in µSv/h, 31 Tage + heute).
 
-Beide Files werden serverseitig per Cron von einem separaten Skript befüllt (Zählrate CPM einer Rad-Monitoring-Station, J305-GM-Röhre, umgerechnet in µSv/h) und liegen außerhalb des WDL-Update-Zyklus. Alle drei Elemente erscheinen erst, sobald gültige Daten lesbar sind; fehlen die Files oder sind sie leer, bleiben sie unsichtbar bzw. der Hinweis steht – ohne Fehlermeldung.
+Beide Files werden serverseitig per Cron von einem separaten Skript befüllt (Zählrate CPM einer Rad-Monitoring-Station, J305-GM-Röhre, umgerechnet in µSv/h) und liegen außerhalb des WDL-Update-Zyklus. Alle vier Elemente erscheinen erst, sobald gültige Daten lesbar sind; fehlen die Files oder sind sie leer, bleiben sie unsichtbar bzw. der Hinweis steht – ohne Fehlermeldung.
 
 ## Beaufort-Skala
 
@@ -397,9 +398,10 @@ Die Entwicklung wurde zusätzlich mit Chrome-DevTools-Protokoll-Skripten verifiz
 der Sparkline, 60 i18n/Config-Checks auf der Live-Seite (Sprachwechsel per Klick und
 URL, Subtitle aus der Config, Zahlenformate, Chart-Labels/Tooltips, APRS-Link,
 Screenshot-Abgleiche in Dark), 14 Checks der Strahlungskarte (Sichtbarkeit,
-Titel DE/EN, Legende, Lime-Canvas, Theme-Farben) und 34 Checks des Chart-Umbaus
-(KPI-Reihe 3+2/2+2+1/1-Spalte, 4 Charts mit Titel/Legende/Position, Tagesübersicht
-Temperatur-|Strahlungs-Modus inkl. Empty-State, Mobile-Layout). Diese Skripte sind
+Titel DE/EN, Legende, Lime-Canvas, Theme-Farben) und 46 Checks des Chart-Umbaus
+(KPI-Reihe 3+3/2+2+2/1-Spalte inkl. Beta- & Gammastrahlungs- und
+Sonnenstrahlungs-Karte, 4 Charts mit Titel/Legende/Position, Tagesübersicht
+Temperatur-|Strahlungs-Modus inkl. Empty-State, Strahlungs-Rekorde, Mobile-Layout). Diese Skripte sind
 entwicklungszugehörig und nicht Teil der Auslieferung; bei Änderungen an
 `drawSparkline()`, `applyLang()`, `renderBrand()` oder den Chart-Renderern empfiehlt
 sich ein kurzer manueller Blick auf Hover-, Sprach- und Moduswechsel in Dark und Light.
@@ -435,3 +437,4 @@ Dieses Dashboard wurde 2026 **KI-gestützt entwickelt** (Large Language Model): 
 | 2026-12-05 | Chart-Umbau: vier einzelne 24-h-Charts (Temperatur, Luftdruck, Beta- & Gammastrahlung, Sonnenstrahlung); 5. KPI-Dashlet „Strahlung“ mit KPI-Reihen-Umbau (3+2 / 2+2+1 / 1 Spalte); Tagesübersicht mit Umschalter Temperatur \| Strahlung (31-tägige Dosisrate, Tagesmax/-min aus `data.files.rad31`, Empty-State ohne Daten); 24-h-Legende ohne „aktuell“-Präfix |
 | 2026-12-05 | Hero: vier Stat-Blöcke entfernt (redundant mit den KPI-Karten) – die 60-Minuten-Sparkline steht nun rechts neben der großen Temperatur; „UV-Index“ als 6. KPI-Dashlet (aktueller UV-Wert, Kategorie, W/m², Sonnenstunden, Monats-UV-Max, Einordnung nach UV-Stufe) – KPI-Reihe 3+3 / 2+2+2 / 1 Spalte |
 | 2026-12-05 | Beta-/Gamma-24-h-Chart: horizontaler Altersverlauf auf der Linie entfernt – nun einheitliche Linie + vertikales Fill wie die übrigen 24-h-Charts; Strahlungs-Modus der Tagesübersicht: Tagesmax/-min in zwei Farben (Max Lime, Min Blau – wie die Temperatur-Ansicht) |
+| 2026-12-05 | KPI-Dashlets an die Chart-Titel angeglichen: „Strahlung“ → „Beta- & Gammastrahlung“, „UV-Index“ → „Sonnenstrahlung“ (DE/EN), damit Dashlets und 24-h-Graphen denselben Namen tragen; Rekorde um „Max./Min. Strahlung“ ergänzt (31-tägige Dosisrate aus `data.files.rad31`, ☢, unabhängig vom Rekord-Umschalter) |
