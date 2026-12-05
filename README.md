@@ -392,7 +392,7 @@ Sprachwechsel in Dark und Light.
 
 Die Website zeigt ausschließlich eigene Stationsdaten; es werden keine personenbezogenen Daten verarbeitet.
 
-Dieses Dashboard wurde 2026 per **Vibe Coding** mit dem [SCCH LLM2go](https://www.scch.at) (Modell `Qwen/Qwen3.8-27B-FP8`) entwickelt – der Footer der Website trägt denselben Credit.
+Dieses Dashboard wurde 2026 **KI-gestützt entwickelt** (Large Language Model): [SCCH LLM2go](https://www.scch.at), Modell `Qwen/Qwen3.8-27B-FP8`; Code-Reviews, Tests und Betrieb durch OE3GWU. Der Footer der Website trägt denselben Hinweis.
 
 ## Historie
 
@@ -407,4 +407,4 @@ Dieses Dashboard wurde 2026 per **Vibe Coding** mit dem [SCCH LLM2go](https://ww
 | 2026-12-04 | Sonnen-/Mond-Karte: 3D-Hemisphäre (Sonnenstandsbild) mit Sonnen- und Mondpfad + Legende, kompakteres 3-Spalten-Layout; `Cache-Control: no-cache` im Apache-VHost gegen veraltete Caches |
 | 2026-12-04 | Pfad-Konvention Sonne/Mond: solid = zurückgelegt (Aufgang → jetzt), gestrichelt = verbleibend + nächster Lauf nach dem Untergang (Prediction), Positionspunkt an der Grenze |
 | 2026-12-04 | Sonne-&-Mond-Karte neu angeordnet: Panels „Sonne“/„Mond“ mit 2-Spalten-Raster; Nachtlänge und Mondhöhe (wie Sonnenhöhe) als neue Felder, Höhen als Vollbreiten-Kacheln |
-| 2026-12-04 | Footer-Credit + README: Dashboard per Vibe Coding mit dem SCCH LLM2go (Modell `Qwen/Qwen3.8-27B-FP8`, scch.at) entwickelt |
+| 2026-12-04 | Footer-Hinweis + README: KI-gestützte Entwicklung (SCCH LLM2go, Modell `Qwen/Qwen3.8-27B-FP8`, scch.at) |
