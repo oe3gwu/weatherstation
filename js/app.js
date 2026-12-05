@@ -1593,16 +1593,10 @@ function renderBrand() {
     const loc = s.location[lang] || s.location.de;
     if (loc) segs.push(document.createTextNode(loc));
     if (s.elev) segs.push(document.createTextNode(s.elev + "\u00A0" + t("elevUnit")));
-    if (s.grid) {
-        const m = document.createElement("span");
-        m.className = "mono";
-        m.textContent = s.grid;
-        segs.push(m);
-    }
+    if (s.grid) segs.push(document.createTextNode(s.grid));
     if (s.callsign) {
         const wrap = document.createElement("span");
         const a = document.createElement("a");
-        a.className = "mono";
         a.textContent = s.callsign;
         a.target = "_blank";
         a.rel = "noopener";
