@@ -38,13 +38,14 @@ Stationsdaten und Beschriftungen sind über **`config.yaml`** konfigurierbar.
 6. [Aktualisierungs- & Fehlerverhalten](#aktualisierungs--fehlerverhalten)
 7. [Sparkline & Hover](#sparkline--hover)
 8. [Sonne & Mond](#sonne--mond)
-9. [Beaufort-Skala](#beaufort-skala)
-10. [Internationalisierung (DE/EN)](#internationalisierung-deen)
-11. [Themes (Dark/Light)](#themes-darklight)
-12. [Deployment](#deployment)
-13. [Tests](#tests)
-14. [Lizenzen & Danksagungen](#lizenzen--danksagungen)
-15. [Historie](#historie)
+9. [Strahlung](#strahlung)
+10. [Beaufort-Skala](#beaufort-skala)
+11. [Internationalisierung (DE/EN)](#internationalisierung-deen)
+12. [Themes (Dark/Light)](#themes-darklight)
+13. [Deployment](#deployment)
+14. [Tests](#tests)
+15. [Lizenzen & Danksagungen](#lizenzen--danksagungen)
+16. [Historie](#historie)
 
 ---
 
@@ -57,6 +58,7 @@ Stationsdaten und Beschriftungen sind über **`config.yaml`** konfigurierbar.
 - **KPI-Karten**: Wind (mit Kompass und Pfeil, der *aus* Windrichtung zeigt, Beaufort), Luftdruck (Tendenz, Δ 60 Min, Tagemin/Max, Abweichung von 1013,25 hPa), Luftfeuchte (Taupunkt, gefühlt, Nebel-/Sättigungshinweis), Niederschlag (Tag/Monat/Jahr, Rate, Max. Rate).
 - **Chart.js-Diagramme**: Temperatur 24 h, Luftdruck & Sonnenstrahlung 24 h (doppelte Achse), Tagesübersicht 31 Tage + heute (Tagesmax/-min als Linien, Regen als Balken, letzter Punkt = heute mit Live-Werten ergänzt).
 - **Sonne & Mond**: 3D-Hemisphäre (Sonnenstandsbild) mit echtem Sonnen- und Mondverlauf aus Azimut/Höhe (Höhenkreise 30°/60°, Positionspunkt an der zurückgelegt/verbleibend-Grenze), Auf-/Untergang, Tages- und Nachtlänge, Sonnen- und Mondhöhe; nach dem Untergang jeweils der nächste Lauf als gestrichelte Prediction; Mondphase mit korrekter Terminator-Geometrie (SVG), Beleuchtungsgrad, Mondauf-/untergang – berechnet über die in `config.yaml` hinterlegten Koordinaten.
+- **Strahlung** (DE) / **Radiation** (EN): Dosisrate in µSv/h, 24-h-Chart im Temperatur-Stil mit Farbverlauf (Lime – bewusst nicht klassisches Wx-Farbschema); eigenes Datenfile (`data.files.rad`), ein Eintrag pro 10 Minuten, Karte erscheint nur bei verfügbaren Daten.
 - **Rekorde** (Monat/Jahr/Gesamt): 14 Kategorien inkl. Datum, bei Böen und Ø-Wind mit Windrichtung.
 - **Zweisprachig**: Deutsch (de-AT) und Englisch (en-GB) über Segment-Button im Header; inkl. **lokalisierter Zahlen-/Datumsformate** (`1 023,7` ↔ `1,023.7`), Kompass- und Kuppelbeschriftung (N/O/S/W ↔ N/E/S/W), Koordinaten (°O ↔ °E), „m ü. A.“ ↔ „m ASL“.
 - **Dark/Light-Theme** mit Toggle, CSS-Variablen pro Theme, Standard per Config (`ui.defaultTheme`).
@@ -269,6 +271,12 @@ Wichtige Format-Regeln, die der Parser (`js/app.js`) handhabt:
 - Mond-Icon: SVG mit korrekter Terminator-Kurve (Ellipsen-Löschung abhängig von Beleuchtungsgrad und Zunahme/Abnahme).
 - Mondauf-/−untergang: `getMoonTimes` für gestern/heute/morgen (UTC-Tage), bevorzugt Ereignisse, die **lokal heute** liegen, sonst das nächstliegende.
 
+## Strahlung
+
+Dosisrate in µSv/h als 24-h-Chart im Temperatur-Stil (gleiche Tooltip-/Legende-Konventionen), aber mit eigenem Farbkonzept: Lime-Verlauf – horizontal auf der Linie (ältere Messwerte gedämpft, jüngste volle Farbe) und vertikal als Flächen-Fade. Bewusst außerhalb der klassischen Wx-Farbskala, da Strahlung kein klassisches Wetterphänomen ist.
+
+Die Daten kommen aus einem separaten File (`data.files.rad` in `config.yaml`, in dieser Installation `radmon.txt`): eine Zeile pro 10 Minuten im Format `JJJJ-MM-TT HH:MM:SS,Wert` (Europe/Vienna). Das File wird serverseitig per Cron von einem separaten Skript befüllt (Zählrate CPM eines Rad-Monitoring-Netzwerks, umgerechnet in µSv/h) und liegt außerhalb des WDL-Update-Zyklus. Die Karte wird erst gezeigt, sobald gültige Daten lesbar sind; fehlt das File oder ist es leer, bleibt sie unsichtbar – ohne Fehlermeldung.
+
 ## Beaufort-Skala
 
 Berechnet aus der **10-Minuten-Mittelerung** (Index 158 in `clientraw.txt`) – die Skala ist für 10-Min-Mittel definiert.
@@ -409,3 +417,4 @@ Dieses Dashboard wurde 2026 **KI-gestützt entwickelt** (Large Language Model): 
 | 2026-12-04 | Sonne-&-Mond-Karte neu angeordnet: Panels „Sonne“/„Mond“ mit 2-Spalten-Raster; Nachtlänge und Mondhöhe (wie Sonnenhöhe) als neue Felder, Höhen als Vollbreiten-Kacheln |
 | 2026-12-04 | Footer-Hinweis + README: KI-gestützte Entwicklung (SCCH LLM2go, Modell `Qwen/Qwen3.8-27B-FP8`, scch.at) |
 | 2026-12-05 | Umbenennung „UV & Strahlung“ → „Sonnenstrahlung“ (Hero-Stat; DE/EN „Solar radiation“) – Begriff „Strahlung“ für zukünftige Radionsensorik (Geigerzähler) freigehalten; Chart/Legende/Tooltip/Rekord sagen „Luftdruck & Sonnenstrahlung“ bzw. „Sonnenstrahlung“ |
+| 2026-12-05 | Neue „Strahlung“/„Radiation“-Karte: 24-h-Dosisrate (µSv/h) mit Lime-Verlaufs-Chart, eigenes Datenfile (`data.files.rad`, 1 Eintrag/10 min, extern per Cron), Karte nur bei verfügbaren Daten sichtbar |

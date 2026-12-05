@@ -125,6 +125,9 @@ const I18N = {
             chartBaroSolar: "Luftdruck & Sonnenstrahlung",
             chartDays: "Tageübersicht",
             chartDaysSub: "Tagesmax / Tagesmin & Regen · letzte 31 Tage + heute",
+            chartRad: "Strahlung",
+            chartRadSub: "Dosisrate · letzte 24 Stunden",
+            chartRadAria: "Strahlung: Dosisrate in µSv/h, letzte 24 Stunden",
             sunMoon: "Sonne & Mond",
             todayL: "heute",
             sunriseL: "Sonnenaufgang",
@@ -172,6 +175,7 @@ const I18N = {
             legendCurrentL: "aktuell",
             dsTempL: "Temperatur",
             dsBaroL: "Luftdruck",
+            dsRadL: "Dosisrate",
             dsSolarL: "Sonnenstrahlung",
             dsRainL: "Regen",
             dsDayMaxL: "Tagesmaximum",
@@ -260,6 +264,9 @@ const I18N = {
             chartBaroSolar: "Pressure & Solar radiation",
             chartDays: "Daily overview",
             chartDaysSub: "Daily max / min & rain · last 31 days + today",
+            chartRad: "Radiation",
+            chartRadSub: "Dose rate · last 24 hours",
+            chartRadAria: "Radiation: dose rate in µSv/h, last 24 hours",
             sunMoon: "Sun & Moon",
             todayL: "today",
             sunriseL: "Sunrise",
@@ -307,6 +314,7 @@ const I18N = {
             legendCurrentL: "current",
             dsTempL: "Temperature",
             dsBaroL: "Pressure",
+            dsRadL: "Dose rate",
             dsSolarL: "Solar radiation",
             dsRainL: "Rain",
             dsDayMaxL: "Daily max",
@@ -596,6 +604,8 @@ const state = {
     data: null,          // { current, hour, daily, extra }
     lastModified: null,
     charts: {},
+    rad: null,           // { pts: [{tm, label, v}] } – Strahlung (µSv/h)
+    radChart: null,      // Chart.js-Instanz der Strahlungskarte
     ok: false
 };
 
@@ -1187,6 +1197,101 @@ function setLegend(id, items) {
 }
 
 /* ------------------------------------------------------------
+   Strahlung (Radiation) – Dosisrate in µSv/h, eigenes Laden
+   (radmon.txt, extern alle 10 min gefüllt). Karte bleibt
+   versteckt, solange keine Daten lesbar sind.
+   ------------------------------------------------------------ */
+const RAD_ROW = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2}),(\d+(?:\.\d+)?)$/;
+
+function parseRad(text, now) {
+    const cutoff = now.getTime() - 24 * 3600e3;
+    const pts = [];
+    for (const raw of String(text).split(/\r?\n/)) {
+        const m = RAD_ROW.exec(raw.trim());
+        if (!m) continue;
+        const tm = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime();
+        if (tm < cutoff || tm > now.getTime() + 60e3) continue;
+        const v = parseFloat(m[7]);
+        if (!(v >= 0 && v <= 100)) continue;
+        pts.push({ tm, label: FMT.hm.format(new Date(tm)), v });
+    }
+    return pts.sort((a, b) => a.tm - b.tm);
+}
+
+async function loadRad() {
+    const url = STATION.files && STATION.files.rad;
+    const card = $("rad-card");
+    if (!url) { card.hidden = true; return; }
+    let r;
+    try { r = await fetchText(url); } catch (e) { card.hidden = true; return; }
+    const pts = parseRad(r.text, new Date());
+    if (!pts.length) { card.hidden = true; return; }
+    card.hidden = false;
+    state.rad = { pts, lastModified: r.lastModified };
+    renderRadChart();
+}
+
+function renderRadChart() {
+    if (!state.rad) return;
+    if (state.radChart) { state.radChart.destroy(); state.radChart = null; }
+    const pts = state.rad.pts;
+    const vals = pts.map(p => p.v);
+    const lo = Math.min(...vals), hi = Math.max(...vals);
+    const pad = Math.max((hi - lo) * 0.25, 0.003);
+    const col = cssVar("--c-rad");
+    state.radChart = new Chart($("chart-rad24"), {
+        type: "line",
+        data: {
+            labels: pts.map(p => p.label),
+            datasets: [{
+                label: t("dsRadL"),
+                data: vals,
+                // Verlauf: Linie läuft links (alt, gedämpft) nach
+                // rechts (neu, volle Farbe) an
+                borderColor: ctx => {
+                    const { chart } = ctx;
+                    const { ctx: c2, chartArea } = chart;
+                    if (!chartArea) return col;
+                    const g = c2.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
+                    g.addColorStop(0, col + "55");
+                    g.addColorStop(1, col);
+                    return g;
+                },
+                backgroundColor: ctx => {
+                    const { chart } = ctx;
+                    const { ctx: c2, chartArea } = chart;
+                    if (!chartArea) return "transparent";
+                    const g = c2.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                    g.addColorStop(0, col + "44");
+                    g.addColorStop(1, col + "00");
+                    return g;
+                },
+                fill: true,
+                tension: 0.35,
+                borderWidth: 2,
+                pointRadius: 0,
+                pointHoverRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+                legend: { display: false },
+                tooltip: Object.assign(tooltipOpts("µSv/h"), {
+                    callbacks: { label: ctx => ` ${fmtNum(ctx.parsed.y, 3)} µSv/h` }
+                })
+            },
+            scales: baseScales({ y: { suggestedMin: lo - pad, suggestedMax: hi + pad } })
+        }
+    });
+    setLegend("legend-rad", [
+        ["--c-rad", `${t("legendCurrentL")} ${fmtNum(vals[vals.length - 1], 3)} µSv/h`]
+    ]);
+}
+
+/* ------------------------------------------------------------
    Sonne & Mond
    ------------------------------------------------------------ */
 function renderSunMoon(d, now) {
@@ -1645,6 +1750,7 @@ function applyLang(lang) {
     renderBrand();
 
     if (state.data) renderAll(state.data, new Date());
+    if (state.rad) renderRadChart();
     renderFooter();
 }
 
@@ -1708,7 +1814,7 @@ async function init() {
     });
 
     document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) refresh();
+        if (!document.hidden) { refresh(); loadRad(); }
     });
 
     // Sparkline: beim Überfahren Uhrzeit + Temperatur anzeigen
@@ -1734,7 +1840,8 @@ async function init() {
     });
 
     refresh();
-    setInterval(refresh, STATION.refreshMs);
+    loadRad();
+    setInterval(() => { refresh(); loadRad(); }, STATION.refreshMs);
 }
 
 document.addEventListener("DOMContentLoaded", init);
