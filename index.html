@@ -59,35 +59,13 @@
         <div class="hilo" id="hilo-text">–</div>
       </div>
     </div>
-    <div class="hero-stats">
-      <div class="stat">
-        <div class="stat-label"><span data-i18n="statWind">Wind</span> <span class="stat-sub" data-i18n="statWindSub">aktuell / Ø 1&nbsp;Min</span></div>
-        <div class="stat-value" id="stat-wind">–</div>
-        <div class="stat-detail" id="stat-wind-detail">–</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label"><span data-i18n="statBaro">Luftdruck</span></div>
-        <div class="stat-value" id="stat-baro">–</div>
-        <div class="stat-detail" id="stat-baro-detail">–</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label"><span data-i18n="statHum">Luftfeuchte</span></div>
-        <div class="stat-value" id="stat-hum">–</div>
-        <div class="stat-detail" id="stat-hum-detail">–</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label"><span data-i18n="statUv">Sonnenstrahlung</span></div>
-        <div class="stat-value" id="stat-uv">–</div>
-        <div class="stat-detail" id="stat-uv-detail">–</div>
-      </div>
-    </div>
     <div class="spark-wrap">
       <div class="spark-head">
         <span class="spark-title" data-i18n="sparkTitle">Temperatur · letzte 60&nbsp;Minuten</span>
         <span class="spark-range" id="spark-range"></span>
       </div>
       <div class="spark-canvas-wrap">
-        <canvas id="spark-canvas" height="56"></canvas>
+        <canvas id="spark-canvas" height="112"></canvas>
         <div class="spark-tip" id="spark-tip" hidden></div>
       </div>
     </div>
@@ -193,6 +171,24 @@
     </div>
     <div class="kpi-foot">
       <div class="kpi-foot-text"><div class="kpi-dir" id="rad-note" data-i18n="radNote">Hintergrundstrahlung</div></div>
+    </div>
+  </section>
+
+  <!-- ============ KPI: UV ============ -->
+  <section class="card kpi kpi-uv" aria-label="UV-Index" data-i18n-aria="kpiUvAria">
+    <div class="kpi-head">
+      <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="12" y1="2.5" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.5" y2="12"/><line x1="5.3" y1="5.3" x2="7" y2="7"/><line x1="17" y1="17" x2="18.7" y2="18.7"/><line x1="18.7" y1="5.3" x2="17" y2="7"/><line x1="7" y1="17" x2="5.3" y2="18.7"/></g></svg></span>
+      <span class="kpi-title" data-i18n="kpiUv">UV-Index</span>
+    </div>
+    <div class="kpi-big"><span id="uv-now">–</span><small>UV</small></div>
+    <div class="kpi-grid2">
+      <div><span class="kpi-mini-label" data-i18n="uvCatL">Kategorie</span><span class="kpi-mini-val" id="uv-cat">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="uvWmL">W/m²</span><span class="kpi-mini-val" id="uv-solar">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="uvSunHrsL">Sonne</span><span class="kpi-mini-val" id="uv-sunhrs">–</span></div>
+      <div><span class="kpi-mini-label" data-i18n="uvMaxMthL">Max. Monat</span><span class="kpi-mini-val" id="uv-maxmth">–</span></div>
+    </div>
+    <div class="kpi-foot">
+      <div class="kpi-foot-text"><div class="kpi-dir" id="uv-note">–</div></div>
     </div>
   </section>
 

@@ -20,7 +20,6 @@
   --c-moon: #a9bad9;
   --c-uv: #c77dff;
   --c-rad: #a3e635;
-  --c-rad-soft: #65a30d;
   --c-good: #4ade80;
   --c-bad: #f87171;
 
@@ -52,7 +51,6 @@ html[data-theme="light"] {
   --bg: #eef2f7;
   --c-moon: #5b6b8f;
   --c-rad: #65a30d;
-  --c-rad-soft: #a3e635;
   --bg-gradient: radial-gradient(1200px 500px at 80% -10%, rgba(76, 201, 240, 0.14), transparent 60%),
                  radial-gradient(900px 420px at 0% 0%, rgba(179, 136, 255, 0.1), transparent 55%);
   --card: #ffffff;
@@ -249,6 +247,7 @@ html[data-theme="light"] .icon-moon { display: none; }
   grid-template-columns: minmax(280px, 1.15fr) 2fr;
   gap: 18px;
   padding: 20px 22px;
+  align-items: center;
 }
 
 .hero-main {
@@ -289,55 +288,10 @@ html[data-theme="light"] .icon-moon { display: none; }
   font-variant-numeric: tabular-nums;
 }
 
-.hero-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  align-content: stretch;
-}
-
-.stat {
-  background: var(--seg-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-}
-
-.stat-label {
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: var(--text-faint);
-  white-space: nowrap;
-}
-.stat-sub { text-transform: none; letter-spacing: 0; font-weight: 400; }
-
-.stat-value {
-  font-size: 19px;
-  font-weight: 620;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.stat-detail {
-  font-size: 11.5px;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
+/* Sparkline (60 Min) sitzt rechts neben der großen Temperatur –
+   an der Stelle, an der früher die Stat-Blöcke waren. */
 .spark-wrap {
-  grid-column: 1 / -1;
-  border-top: 1px dashed var(--card-border);
-  padding-top: 12px;
+  min-width: 0;
 }
 
 .spark-head {
@@ -349,7 +303,7 @@ html[data-theme="light"] .icon-moon { display: none; }
 .spark-title { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-faint); }
 .spark-range { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .spark-canvas-wrap { position: relative; }
-#spark-canvas { width: 100%; height: 56px; display: block; }
+#spark-canvas { width: 100%; height: 112px; display: block; }
 /* Gleiche Optik wie die Chart.js-Tooltips (tooltipOpts):
    background --tip-bg, kein Rahmen, Radius 8, Padding 10, Titel + Wert */
 .spark-tip {
@@ -371,7 +325,7 @@ html[data-theme="light"] .icon-moon { display: none; }
 .spark-tip .tip-body { display: block; font-variant-numeric: tabular-nums; }
 
 /* ---------- KPI cards ---------- */
-/* KPI-Reihe als eigenes Sub-Grid: 5 Karten = 3+2 (weit), 2+2+1 (mittel),
+/* KPI-Reihe als eigenes Sub-Grid: 6 Karten = 3+3 (weit), 2+2+2 (mittel),
    1 (schmal). Neue Karten wachsen in die Reihe hinein. */
 .kpi-row {
   grid-column: span 4;
@@ -392,6 +346,7 @@ html[data-theme="light"] .icon-moon { display: none; }
 .kpi-hum   .kpi-icon { color: var(--c-hum);   background: rgba(45, 212, 191, 0.12); }
 .kpi-rain  .kpi-icon { color: var(--c-rain);  background: rgba(90, 169, 255, 0.12); }
 .kpi-rad   .kpi-icon { color: var(--c-rad);   background: rgba(163, 230, 53, 0.12); }
+.kpi-uv    .kpi-icon { color: var(--c-uv);    background: rgba(199, 125, 255, 0.12); }
 
 .kpi-big {
   display: flex;
@@ -722,7 +677,6 @@ html[data-theme="light"] .icon-moon { display: none; }
 /* ---------- Responsive ---------- */
 @media (max-width: 1080px) {
   .hero { grid-template-columns: 1fr; }
-  .hero-stats { grid-template-columns: repeat(2, 1fr); }
   .kpi-row { grid-template-columns: repeat(4, 1fr); }
   .kpi-row .kpi { grid-column: span 2; }
   .chart-card { grid-column: span 4; }

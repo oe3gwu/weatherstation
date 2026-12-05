@@ -93,17 +93,14 @@ const I18N = {
             themeToggleTitle: "Hell / Dunkel",
             langToggleAria: "Sprache / Language",
             heroAria: "Aktuelle Wetterbedingungen",
-            statWind: "Wind",
-            statWindSub: "aktuell / Ø 1 Min",
-            statBaro: "Luftdruck",
-            statHum: "Luftfeuchte",
-            statUv: "Sonnenstrahlung",
             sparkTitle: "Temperatur · letzte 60 Minuten",
             kpiWind: "Wind",
             kpiBaro: "Luftdruck",
             kpiHum: "Luftfeuchte",
             kpiRain: "Niederschlag",
             kpiRad: "Strahlung",
+            kpiUv: "UV-Index",
+            kpiUvAria: "UV-Index: aktueller Wert, Kategorie, Sonnenstrahlung und Sonnenstunden",
             windAvg1: "Ø 1 Min",
             windGusts: "Böen (1 Min)",
             maxToday: "Max heute",
@@ -126,6 +123,15 @@ const I18N = {
             radAvg24: "Ø 24 h",
             radUpd: "Stand",
             radNote: "Hintergrundstrahlung",
+            uvCatL: "Kategorie",
+            uvWmL: "W/m²",
+            uvSunHrsL: "Sonne",
+            uvMaxMthL: "Max. Monat",
+            uvNoteLow: "Geringe UV-Belastung",
+            uvNoteModerate: "Mäßige UV-Belastung",
+            uvNoteHigh: "Hohe UV-Belastung – Sonnenschutz empfohlen",
+            uvNoteVHigh: "Sehr hohe UV-Belastung – Sonnenschutz wichtig",
+            uvNoteExtreme: "Extremer UV-Index – Sonne meiden",
             chartTemp: "Temperatur",
             chart24h: "letzte 24 Stunden",
             chartBaro: "Luftdruck",
@@ -245,17 +251,14 @@ const I18N = {
             themeToggleTitle: "Light / Dark",
             langToggleAria: "Sprache / Language",
             heroAria: "Current weather conditions",
-            statWind: "Wind",
-            statWindSub: "current / Ø 1 min",
-            statBaro: "Pressure",
-            statHum: "Humidity",
-            statUv: "Solar radiation",
             sparkTitle: "Temperature · last 60 minutes",
             kpiWind: "Wind",
             kpiBaro: "Pressure",
             kpiHum: "Humidity",
             kpiRain: "Rainfall",
             kpiRad: "Radiation",
+            kpiUv: "UV index",
+            kpiUvAria: "UV index: current value, category, solar radiation and sunshine hours",
             windAvg1: "Ø 1 min",
             windGusts: "Gusts (1 min)",
             maxToday: "Today max",
@@ -278,6 +281,15 @@ const I18N = {
             radAvg24: "Avg 24 h",
             radUpd: "Updated",
             radNote: "Background radiation",
+            uvCatL: "Category",
+            uvWmL: "W/m²",
+            uvSunHrsL: "Sunshine",
+            uvMaxMthL: "Month max",
+            uvNoteLow: "Low UV exposure",
+            uvNoteModerate: "Moderate UV exposure",
+            uvNoteHigh: "High UV – sun protection recommended",
+            uvNoteVHigh: "Very high UV – sun protection important",
+            uvNoteExtreme: "Extreme UV – avoid sun exposure",
             chartTemp: "Temperature",
             chart24h: "last 24 hours",
             chartBaro: "Pressure",
@@ -761,37 +773,7 @@ function renderHero(d, now) {
         `↑ ${fmtTemp(c.tempDayHigh)}  /  ↓ ${fmtTemp(c.tempDayLow)}  ·  ${t("feelsL")} ${fmtTemp(c.feels)}  ·  ${t("dewPtL")} ${fmtTemp(c.dew)}`;
     $("hero-icon").innerHTML = heroIconFor(d, sunAlt);
 
-    // Stat: Wind (Richtung steht in der Wind-Karte)
-    $("stat-wind").textContent =
-        `${fmtNum(c.windNow, 1)} km/h  ·  Ø ${fmtNum(c.windAvg, 1)}`;
-    $("stat-wind-detail").textContent =
-        `${t("gustL")} ${fmtNum(c.gustNow, 1)} · ${t("maxL")} ${fmtNum(c.gustDayMax, 1)} (${fmtHmUtc(c.gustDayMaxTime)})`;
-
-    // Stat: Luftdruck (Tendenz steht in der Luftdruck-Karte)
-    $("stat-baro").textContent = `${fmtNum(c.baro, 1)} hPa`;
-    $("stat-baro-detail").textContent =
-        `${t("minL")} ${fmtNum(c.baroDayLow, 1)} / ${t("maxL")} ${fmtNum(c.baroDayHigh, 1)}`;
-
-    // Stat: Feuchte (Taupunkt steht schon in der Hilo-Zeile)
-    $("stat-hum").textContent = `${fmtNum(c.humidity, 0)} %`;
-    $("stat-hum-detail").textContent =
-        `${t("todayL")} ${fmtNum(c.humidityDayLow, 0)}–${fmtNum(c.humidityDayHigh, 0)} % · ${t("dewShortL")} ${fmtTemp(c.dew)}`;
-
-    // Stat: Sonnenstrahlung (UV-Index + W/m²)
-    $("stat-uv").textContent = `UV ${fmtNum(c.uv, 1)} (${uvCategory(c.uv)})`;
-    $("stat-uv-detail").textContent =
-        `${fmtNum(c.solar, 0)} W/m² · ${fmtNum(d.extra.sunHoursToday, 0)} ${t("hSunL")}`;
-
     drawSparkline(d.hour.temp, now);
-}
-
-function fmtHmUtc(hm) {
-    if (!hm || hm.indexOf(":") < 0) return "–";
-    // WDL-Zeit ist UTC → lokal umrechnen
-    const [h, m] = hm.split(":").map(x => parseInt(x, 10) || 0);
-    const base = new Date();
-    base.setUTCHours(h, m, 0, 0);
-    return FMT.hm.format(base);
 }
 
 // Zustand der Sparkline für die Hover-Interaktion
@@ -802,7 +784,7 @@ function drawSparkline(values, now) {
     const canvas = $("spark-canvas");
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.clientWidth || 600;
-    const h = 56;
+    const h = 112;
     canvas.width = w * dpr;
     canvas.height = h * dpr;
     const ctx = canvas.getContext("2d");
@@ -961,6 +943,22 @@ function renderKpis(d) {
     $("rain-ratemax").textContent = fmtNum(c.rainRateMax, 1) + " mm/h";
     $("rain-note").textContent = c.rainDay == null ? "–" :
         c.rainDay > 0 ? `${t("rainTodayL")}${fmtNum(c.rainDay, 1)} mm` : t("noRainTodayL");
+
+    // UV
+    $("uv-now").textContent = fmtNum(c.uv, 1);
+    $("uv-cat").textContent = uvCategory(c.uv);
+    $("uv-solar").textContent = c.solar == null ? "–" : `${fmtNum(c.solar, 0)} W/m²`;
+    $("uv-sunhrs").textContent = d.extra.sunHoursToday == null ? "–" :
+        `${fmtNum(d.extra.sunHoursToday, 0)} h`;
+    const uvRec = (d.extra.records && d.extra.records.month || [])
+        .find(r => r.label === "recUvMax");
+    $("uv-maxmth").textContent = uvRec && uvRec.value != null ? fmtNum(uvRec.value, 1) : "–";
+    const uv = c.uv;
+    $("uv-note").textContent = uv == null ? "–" :
+        uv < 3 ? t("uvNoteLow") :
+        uv < 6 ? t("uvNoteModerate") :
+        uv < 8 ? t("uvNoteHigh") :
+        uv < 11 ? t("uvNoteVHigh") : t("uvNoteExtreme");
 }
 
 /* ------------------------------------------------------------
@@ -1308,17 +1306,9 @@ function renderRadChart() {
             datasets: [{
                 label: t("dsRadL"),
                 data: vals,
-                // Verlauf: Linie läuft links (alt, gedämpft) nach
-                // rechts (neu, volle Farbe) an
-                borderColor: ctx => {
-                    const { chart } = ctx;
-                    const { ctx: c2, chartArea } = chart;
-                    if (!chartArea) return col;
-                    const g = c2.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
-                    g.addColorStop(0, col + "55");
-                    g.addColorStop(1, col);
-                    return g;
-                },
+                // wie die übrigen 24-h-Charts: einheitliche Linienfarbe +
+                // vertikales Fill (oben leicht gefärbt → unten transparent)
+                borderColor: col,
                 backgroundColor: ctx => {
                     const { chart } = ctx;
                     const { ctx: c2, chartArea } = chart;
@@ -1434,8 +1424,10 @@ function renderRad31Chart(now) {
                     type: "line",
                     label: t("dsDayMinL"),
                     data: min,
-                    borderColor: cssVar("--c-rad-soft"),
-                    backgroundColor: cssVar("--c-rad-soft"),
+                    // wie im Temperatur-Modus: Max und Min in
+                    // unterschiedlichen Farben (hier Lime + Blau)
+                    borderColor: cssVar("--c-wind"),
+                    backgroundColor: cssVar("--c-wind"),
                     tension: 0.3,
                     borderWidth: 2,
                     pointRadius: 1.6,
@@ -1470,7 +1462,7 @@ function renderRad31Chart(now) {
     });
     setLegend("legend-days", [
         ["--c-rad", t("dsDayMaxL")],
-        ["--c-rad-soft", t("dsDayMinL")]
+        ["--c-wind", t("dsDayMinL")]
     ]);
 }
 
